@@ -93,7 +93,8 @@ namespace BepuPhysics
         /// <returns>True if the body was dynamic and no longer has any constraints associated with it in the fallback batch, false otherwise.</returns>
         internal bool RemoveOneBodyReferenceFromDynamicsSet(int bodyReference, ref QuickList<int> allocationIdsToFree)
         {
-            if (!dynamicBodyConstraintCounts.GetTableIndices(ref bodyReference, out var tableIndex, out var bodyReferencesIndex))
+            //FORK: the table is dropped when its last dynamic leaves; a kinematic on the same contact is asked about after (upstream #425).
+            if (!dynamicBodyConstraintCounts.Keys.Allocated || !dynamicBodyConstraintCounts.GetTableIndices(ref bodyReference, out var tableIndex, out var bodyReferencesIndex))
                 return false;
             ref var constraintCount = ref dynamicBodyConstraintCounts.Values[bodyReferencesIndex];
             --constraintCount;
