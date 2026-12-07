@@ -1,0 +1,39 @@
+<Project>
+
+  <!-- Shared by BepuPhysics and BepuUtilities on the iota branch, in place of CommonSettings.props: see IOTA.md. -->
+
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <!-- Built as upstream's Release in every configuration, as the NuGet package was: Debug adds per-operation
+         asserts and CHECKMATH validation, which a consumer's Debug build would then pay on every step. -->
+    <Optimize>true</Optimize>
+    <DisableImplicitConfigurationDefines>true</DisableImplicitConfigurationDefines>
+    <DefineConstants>TRACE;RELEASE</DefineConstants>
+    <DebugSymbols>true</DebugSymbols>
+    <!-- Upstream's code, held to upstream's rules: a diff against it should be our changes, not style fixes. -->
+    <EnableNETAnalyzers>false</EnableNETAnalyzers>
+    <EnforceCodeStyleInBuild>false</EnforceCodeStyleInBuild>
+    <EnableAotAnalyzer>true</EnableAotAnalyzer>
+    <EnableTrimAnalyzer>true</EnableTrimAnalyzer>
+    <NoWarn>$(NoWarn);CS1573;CS1591</NoWarn>
+  </PropertyGroup>
+
+  <!-- The package keeps upstream's ids and metadata, so a consumer credits Bepu; the version is the packer's
+       (IOTA.md, Versions). -->
+  <PropertyGroup>
+    <Authors>Ross Nordby</Authors>
+    <Company>Bepu Entertainment LLC</Company>
+    <Copyright>© Bepu Entertainment LLC</Copyright>
+    <PackageProjectUrl>https://github.com/bepu/bepuphysics2</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/amartens181/bepuphysics2</RepositoryUrl>
+    <PackageLicenseExpression>Apache-2.0</PackageLicenseExpression>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <None Include="$(MSBuildThisFileDirectory)LICENSE.md" Pack="true" PackagePath="" />
+  </ItemGroup>
+
+</Project>
