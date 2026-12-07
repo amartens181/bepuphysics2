@@ -67,9 +67,9 @@ namespace BepuUtilities
             {
                 return Avx.CompareLessThanOrEqual(Vector256.Create((float)countInBundle), Vector256.Create(0f, 1f, 2f, 3f, 4f, 5f, 6f, 7f)).AsInt32().AsVector();
             }
-            else if (Sse.IsSupported && Vector<int>.Count == 4)
+            else if (Vector128.IsHardwareAccelerated && Vector<int>.Count == 4) //FORK: cross-platform 128-bit, so arm64 takes it too.
             {
-                return Sse.CompareLessThanOrEqual(Vector128.Create((float)countInBundle), Vector128.Create(0f, 1f, 2f, 3f)).AsInt32().AsVector();
+                return Vector128.LessThanOrEqual(Vector128.Create(countInBundle), Vector128.Create(0, 1, 2, 3)).AsVector();
             }
             else
             {
@@ -92,9 +92,9 @@ namespace BepuUtilities
             {
                 return Avx.CompareGreaterThan(Vector256.Create((float)countInBundle), Vector256.Create(0f, 1f, 2f, 3f, 4f, 5f, 6f, 7f)).AsInt32().AsVector();
             }
-            else if (Sse.IsSupported && Vector<int>.Count == 4)
+            else if (Vector128.IsHardwareAccelerated && Vector<int>.Count == 4) //FORK: cross-platform 128-bit, so arm64 takes it too.
             {
-                return Sse.CompareGreaterThan(Vector128.Create((float)countInBundle), Vector128.Create(0f, 1f, 2f, 3f)).AsInt32().AsVector();
+                return Vector128.GreaterThan(Vector128.Create(countInBundle), Vector128.Create(0, 1, 2, 3)).AsVector();
             }
             else
             {
@@ -118,9 +118,9 @@ namespace BepuUtilities
                 var scalarMask = Avx.MoveMask(v.AsVector256().As<int, float>());
                 return BitOperations.TrailingZeroCount(scalarMask);
             }
-            else if (Sse.IsSupported && Vector<int>.Count == 4)
+            else if (Vector128.IsHardwareAccelerated && Vector<int>.Count == 4) //FORK: cross-platform 128-bit, so arm64 takes it too.
             {
-                var scalarMask = Sse.MoveMask(v.AsVector128().As<int, float>());
+                var scalarMask = v.AsVector128().ExtractMostSignificantBits();
                 return BitOperations.TrailingZeroCount(scalarMask);
             }
             else
@@ -148,9 +148,9 @@ namespace BepuUtilities
                 var scalarMask = Avx.MoveMask(v.AsVector256().As<int, float>());
                 return 32 - BitOperations.LeadingZeroCount((uint)scalarMask);
             }
-            else if (Sse.IsSupported && Vector<int>.Count == 4)
+            else if (Vector128.IsHardwareAccelerated && Vector<int>.Count == 4) //FORK: cross-platform 128-bit, so arm64 takes it too.
             {
-                var scalarMask = Sse.MoveMask(v.AsVector128().As<int, float>());
+                var scalarMask = v.AsVector128().ExtractMostSignificantBits();
                 return 32 - BitOperations.LeadingZeroCount((uint)scalarMask);
             }
             else

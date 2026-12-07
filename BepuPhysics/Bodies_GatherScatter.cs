@@ -104,6 +104,22 @@ namespace BepuPhysics
             }
         }
 
+        //FORK: four bodies' floats at one offset, transposed into lanes; a null body is an empty lane of zeroes.
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        unsafe static void LoadRows4(float* s0, float* s1, float* s2, float* s3, int offsetInFloats,
+            out Vector<float> c0, out Vector<float> c1, out Vector<float> c2, out Vector<float> c3)
+        {
+            var r0 = s0 == null ? Vector128<float>.Zero : Vector128.Load(s0 + offsetInFloats);
+            var r1 = s1 == null ? Vector128<float>.Zero : Vector128.Load(s1 + offsetInFloats);
+            var r2 = s2 == null ? Vector128<float>.Zero : Vector128.Load(s2 + offsetInFloats);
+            var r3 = s3 == null ? Vector128<float>.Zero : Vector128.Load(s3 + offsetInFloats);
+            Transpose4.Transpose(r0, r1, r2, r3, out var t0, out var t1, out var t2, out var t3);
+            c0 = t0.AsVector();
+            c1 = t1.AsVector();
+            c2 = t2.AsVector();
+            c3 = t3.AsVector();
+        }
+
         public const int DoesntExistFlagIndex = 31;
         public const int KinematicFlagIndex = 30;
         public const int KinematicMask = 1 << KinematicFlagIndex;
@@ -245,6 +261,21 @@ namespace BepuPhysics
                     velocity.Angular.Y = Avx.Permute2x128(o4, o5, 1 | (3 << 4)).AsVector();
                     velocity.Angular.Z = Avx.Permute2x128(o2, o3, 1 | (3 << 4)).AsVector();
                 }
+            }
+            else if (Transpose4.IsSupported)
+            {
+                //FORK: 4-wide twin of the AVX path above.
+                var s0 = (float*)states.Memory;
+                var s1 = states.Length > 1 ? (float*)(states.Memory + 1) : null;
+                var s2 = states.Length > 2 ? (float*)(states.Memory + 2) : null;
+                var s3 = states.Length > 3 ? (float*)(states.Memory + 3) : null;
+                Unsafe.SkipInit(out position);
+                Unsafe.SkipInit(out orientation);
+                Unsafe.SkipInit(out velocity);
+                LoadRows4(s0, s1, s2, s3, 0, out orientation.X, out orientation.Y, out orientation.Z, out orientation.W);
+                LoadRows4(s0, s1, s2, s3, 4, out position.X, out position.Y, out position.Z, out _);
+                LoadRows4(s0, s1, s2, s3, 8, out velocity.Linear.X, out velocity.Linear.Y, out velocity.Linear.Z, out _);
+                LoadRows4(s0, s1, s2, s3, 12, out velocity.Angular.X, out velocity.Angular.Y, out velocity.Angular.Z, out _);
             }
             else
             {
@@ -466,6 +497,35 @@ namespace BepuPhysics
                 }
 
             }
+            else if (Transpose4.IsSupported)
+            {
+                //FORK: 4-wide twin of the AVX path above. A null row is an empty lane and reads as zero.
+                var i0 = encodedBodyIndices[0];
+                var i1 = encodedBodyIndices[1];
+                var i2 = encodedBodyIndices[2];
+                var i3 = encodedBodyIndices[3];
+                var s0 = i0 < 0 ? null : (float*)(solverStates + (i0 & BodyReferenceMask));
+                var s1 = i1 < 0 ? null : (float*)(solverStates + (i1 & BodyReferenceMask));
+                var s2 = i2 < 0 ? null : (float*)(solverStates + (i2 & BodyReferenceMask));
+                var s3 = i3 < 0 ? null : (float*)(solverStates + (i3 & BodyReferenceMask));
+                Unsafe.SkipInit(out position);
+                Unsafe.SkipInit(out orientation);
+                Unsafe.SkipInit(out velocity);
+                Unsafe.SkipInit(out inertia);
+                if (filter.GatherOrientation)
+                    LoadRows4(s0, s1, s2, s3, 0, out orientation.X, out orientation.Y, out orientation.Z, out orientation.W);
+                if (filter.GatherPosition)
+                    LoadRows4(s0, s1, s2, s3, 4, out position.X, out position.Y, out position.Z, out _);
+                if (filter.AccessLinearVelocity)
+                    LoadRows4(s0, s1, s2, s3, 8, out velocity.Linear.X, out velocity.Linear.Y, out velocity.Linear.Z, out _);
+                if (filter.AccessAngularVelocity)
+                    LoadRows4(s0, s1, s2, s3, 12, out velocity.Angular.X, out velocity.Angular.Y, out velocity.Angular.Z, out _);
+                var offsetInFloats = worldInertia ? 24 : 16;
+                if (filter.GatherInertiaTensor)
+                    LoadRows4(s0, s1, s2, s3, offsetInFloats, out inertia.InverseInertiaTensor.XX, out inertia.InverseInertiaTensor.YX, out inertia.InverseInertiaTensor.YY, out inertia.InverseInertiaTensor.ZX);
+                if (filter.GatherInertiaTensor || filter.GatherMass)
+                    LoadRows4(s0, s1, s2, s3, offsetInFloats + 4, out inertia.InverseInertiaTensor.ZY, out inertia.InverseInertiaTensor.ZZ, out inertia.InverseMass, out _);
+            }
             else
             {
                 Unsafe.SkipInit(out position);
@@ -532,6 +592,19 @@ namespace BepuPhysics
                     //if (maskPointer[6] != 0) { states[indices[6]].Motion.Pose.Position.Validate(); states[indices[6]].Motion.Pose.Orientation.Validate(); }
                     //if (maskPointer[7] != 0) { states[indices[7]].Motion.Pose.Position.Validate(); states[indices[7]].Motion.Pose.Orientation.Validate(); }
                 }
+            }
+            else if (Transpose4.IsSupported)
+            {
+                //FORK: 4-wide twin of the AVX path above; like it, the pose's padding float takes a copy of Z.
+                var states = ActiveSet.DynamicsState.Memory;
+                Transpose4.Transpose(orientation.X.AsVector128(), orientation.Y.AsVector128(), orientation.Z.AsVector128(), orientation.W.AsVector128(),
+                    out var q0, out var q1, out var q2, out var q3);
+                Transpose4.Transpose(position.X.AsVector128(), position.Y.AsVector128(), position.Z.AsVector128(), position.Z.AsVector128(),
+                    out var p0, out var p1, out var p2, out var p3);
+                if (mask[0] != 0) { var t = (float*)(states + encodedBodyIndices[0]); q0.Store(t); p0.Store(t + 4); }
+                if (mask[1] != 0) { var t = (float*)(states + encodedBodyIndices[1]); q1.Store(t); p1.Store(t + 4); }
+                if (mask[2] != 0) { var t = (float*)(states + encodedBodyIndices[2]); q2.Store(t); p2.Store(t + 4); }
+                if (mask[3] != 0) { var t = (float*)(states + encodedBodyIndices[3]); q3.Store(t); p3.Store(t + 4); }
             }
             else
             {
@@ -602,6 +675,21 @@ namespace BepuPhysics
                     //if (maskPointer[6] != 0) { states[indices[6]].Inertia.Local.InverseInertiaTensor.Validate(); states[indices[6]].Inertia.Local.InverseMass.Validate(); }
                     //if (maskPointer[7] != 0) { states[indices[7]].Inertia.Local.InverseInertiaTensor.Validate(); states[indices[7]].Inertia.Local.InverseMass.Validate(); }
                 }
+            }
+            else if (Transpose4.IsSupported)
+            {
+                //FORK: 4-wide twin of the AVX path above, into the world inertias; the padding float takes a copy of the mass.
+                var states = ActiveSet.DynamicsState.Memory;
+                Transpose4.Transpose(inertia.InverseInertiaTensor.XX.AsVector128(), inertia.InverseInertiaTensor.YX.AsVector128(),
+                    inertia.InverseInertiaTensor.YY.AsVector128(), inertia.InverseInertiaTensor.ZX.AsVector128(),
+                    out var a0, out var a1, out var a2, out var a3);
+                Transpose4.Transpose(inertia.InverseInertiaTensor.ZY.AsVector128(), inertia.InverseInertiaTensor.ZZ.AsVector128(),
+                    inertia.InverseMass.AsVector128(), inertia.InverseMass.AsVector128(),
+                    out var b0, out var b1, out var b2, out var b3);
+                if (mask[0] != 0) { var t = (float*)(states + encodedBodyIndices[0]) + 24; a0.Store(t); b0.Store(t + 4); }
+                if (mask[1] != 0) { var t = (float*)(states + encodedBodyIndices[1]) + 24; a1.Store(t); b1.Store(t + 4); }
+                if (mask[2] != 0) { var t = (float*)(states + encodedBodyIndices[2]) + 24; a2.Store(t); b2.Store(t + 4); }
+                if (mask[3] != 0) { var t = (float*)(states + encodedBodyIndices[3]) + 24; a3.Store(t); b3.Store(t + 4); }
             }
             else
             {
@@ -736,6 +824,32 @@ namespace BepuPhysics
                 //    if (indices[6] >= 0) { states[indices[6]].Motion.Velocity.Linear.Validate(); states[indices[6]].Motion.Velocity.Angular.Validate(); }
                 //    if (indices[7] >= 0) { states[indices[7]].Motion.Velocity.Linear.Validate(); states[indices[7]].Motion.Velocity.Angular.Validate(); }
                 //}
+            }
+            else if (Transpose4.IsSupported)
+            {
+                //FORK: 4-wide twin of the AVX path above. Only an accessed half is written; a filter with neither writes both, as there.
+                Unsafe.SkipInit(out TAccessFilter filter);
+                var both = filter.AccessLinearVelocity == filter.AccessAngularVelocity;
+                var indices = (uint*)Unsafe.AsPointer(ref encodedBodyIndices);
+                var states = ActiveSet.DynamicsState.Memory;
+                if (both || filter.AccessLinearVelocity)
+                {
+                    Transpose4.Transpose(sourceVelocities.Linear.X.AsVector128(), sourceVelocities.Linear.Y.AsVector128(), sourceVelocities.Linear.Z.AsVector128(), sourceVelocities.Linear.Z.AsVector128(),
+                        out var l0, out var l1, out var l2, out var l3);
+                    if (indices[0] < DynamicLimit) l0.Store((float*)(states + indices[0]) + 8);
+                    if (indices[1] < DynamicLimit) l1.Store((float*)(states + indices[1]) + 8);
+                    if (indices[2] < DynamicLimit) l2.Store((float*)(states + indices[2]) + 8);
+                    if (indices[3] < DynamicLimit) l3.Store((float*)(states + indices[3]) + 8);
+                }
+                if (both || filter.AccessAngularVelocity)
+                {
+                    Transpose4.Transpose(sourceVelocities.Angular.X.AsVector128(), sourceVelocities.Angular.Y.AsVector128(), sourceVelocities.Angular.Z.AsVector128(), sourceVelocities.Angular.Z.AsVector128(),
+                        out var a0, out var a1, out var a2, out var a3);
+                    if (indices[0] < DynamicLimit) a0.Store((float*)(states + indices[0]) + 12);
+                    if (indices[1] < DynamicLimit) a1.Store((float*)(states + indices[1]) + 12);
+                    if (indices[2] < DynamicLimit) a2.Store((float*)(states + indices[2]) + 12);
+                    if (indices[3] < DynamicLimit) a3.Store((float*)(states + indices[3]) + 12);
+                }
             }
             else
             {

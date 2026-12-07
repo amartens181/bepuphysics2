@@ -344,6 +344,13 @@ namespace BepuPhysics
                 var masked = Avx.CompareEqual(inertiaVector, Vector256<float>.Zero);
                 return (Avx.MoveMask(masked) & 0x7F) == 0x7F;
             }
+            else if (Vector128.IsHardwareAccelerated)
+            {
+                //FORK: 128-bit twin, for arm64.
+                var low = Vector128.Equals(Vector128.Load((float*)inertia), Vector128<float>.Zero);
+                var high = Vector128.Equals(Vector128.Load((float*)inertia + 4), Vector128<float>.Zero);
+                return ((low.ExtractMostSignificantBits() | (high.ExtractMostSignificantBits() << 4)) & 0x7F) == 0x7F;
+            }
             else
             {
                 return inertia->InverseMass == 0 && HasLockedInertia(&inertia->InverseInertiaTensor);
@@ -374,6 +381,13 @@ namespace BepuPhysics
                 var inertiaVector = Avx.LoadVector256((float*)inertia);
                 var masked = Avx.CompareEqual(inertiaVector, Vector256<float>.Zero);
                 return (Avx.MoveMask(masked) & 0x3F) == 0x3F;
+            }
+            else if (Vector128.IsHardwareAccelerated)
+            {
+                //FORK: 128-bit twin, for arm64: floats 0-3 and 2-5, inside the tensor's six.
+                var low = Vector128.Equals(Vector128.Load((float*)inertia), Vector128<float>.Zero);
+                var high = Vector128.Equals(Vector128.Load((float*)inertia + 2), Vector128<float>.Zero);
+                return (low.ExtractMostSignificantBits() & high.ExtractMostSignificantBits()) == 0xF;
             }
             else
             {
