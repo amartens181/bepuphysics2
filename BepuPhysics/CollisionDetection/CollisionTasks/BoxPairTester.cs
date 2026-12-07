@@ -321,6 +321,7 @@ namespace BepuPhysics.CollisionDetection.CollisionTasks
 
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        //HOT 2: the box pair test, the dearest pair in a stacked scene.
         public static unsafe void Test(
             ref BoxWide a, ref BoxWide b, ref Vector<float> speculativeMargin,
             ref Vector3Wide offsetB, ref QuaternionWide orientationA, ref QuaternionWide orientationB, int pairCount,

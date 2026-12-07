@@ -165,6 +165,7 @@ namespace BepuPhysics.Constraints
         //only has to specify *type* arguments associated with the interface-implementing struct-delegates. It's going to look very strange, but it's low overhead
         //and minimizes per-type duplication.
 
+        //HOT 1: see Solve below.
         public override void WarmStart<TIntegratorCallbacks, TBatchIntegrationMode, TAllowPoseIntegration>(
             ref TypeBatch typeBatch, ref Buffer<IndexSet> integrationFlags, Bodies bodies, ref TIntegratorCallbacks integratorCallbacks,
             float dt, float inverseDt, int startBundle, int exclusiveEndBundle, int workerIndex)
@@ -202,6 +203,7 @@ namespace BepuPhysics.Constraints
             }
         }
 
+        //HOT 1: with WarmStart, the contact solve. Candidates: fused multiply-add in the contact functions (moves results), prefetching the next bundle.
         public override void Solve(ref TypeBatch typeBatch, Bodies bodies, float dt, float inverseDt, int startBundle, int exclusiveEndBundle)
         {
             var prestepBundles = typeBatch.PrestepData.As<TPrestepData>();

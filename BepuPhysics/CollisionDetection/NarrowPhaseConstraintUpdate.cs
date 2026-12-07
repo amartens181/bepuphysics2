@@ -144,6 +144,7 @@ namespace BepuPhysics.CollisionDetection
             AddConstraint(workerIndex, manifoldConstraintType, pair, pairCacheChange, ref newImpulses, bodyHandles, ref description);
         }
 
+        //HOT 3: scalar, once per touching pair every step: the pair cache lookup and the constraint rewrite.
         public unsafe void UpdateConstraint<TBodyHandles, TDescription, TContactImpulses>(int workerIndex, CollidablePair pair,
             int manifoldTypeAsConstraintType, ref ConstraintCache newConstraintCache, int newContactCount, ref TDescription description, TBodyHandles bodyHandles)
             where TBodyHandles : unmanaged

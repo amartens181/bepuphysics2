@@ -298,6 +298,7 @@ namespace BepuPhysics.CollisionDetection
             }
         }
 
+        //HOT 6: scalar, once per convex resting on a mesh.
         public static void ReduceManifolds(ref Buffer<Triangle> continuationTriangles, ref Buffer<NonconvexReductionChild> continuationChildren, int start, int count,
            bool requiresFlip, in BoundingBox queryBounds, in Matrix3x3 meshOrientation, in Matrix3x3 meshInverseOrientation,
            void* mesh,

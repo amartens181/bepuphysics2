@@ -109,6 +109,7 @@ namespace BepuPhysics.Trees
             }
         }
 
+        //HOT 4: the broad phase pair walk, scalar per node pair.
         readonly void GetOverlapsBetweenDifferentNodes<TOverlapHandler>(ref Node a, ref Node b, ref TOverlapHandler results) where TOverlapHandler : IOverlapHandler
         {
             //There are no shared children, so test them all.
