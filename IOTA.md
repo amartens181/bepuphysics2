@@ -9,6 +9,7 @@ as upstream (`LICENSE.md`); every changed C# line carries a `//FORK:` or `//HOT 
 | A fallback-batch contact with a kinematic is removed without a crash | Issue 425: a dynamic leaves the fallback batch first, the batch drops its table, and the kinematic on the same contact then looks itself up in it | a PR candidate |
 | A serialized tree of one leaf loads with its root node | `Tree(Span<byte>, BufferPool)` read `LeafCount - 1` nodes | a PR candidate |
 | arm64 and SSE-only x64 transpose body state 4 lanes at a time | `Transpose4` on `Vector128`, used by gather/scatter, the bundle masks and `Bodies.IsKinematic` / `HasLockedInertia`, where upstream had an AVX path and a scalar loop | a PR candidate, with bench numbers on both architectures |
+| The binned tree builder reads its split axis without a vector spill off AVX | `ComputeBinIndex` picks the lane by branch where upstream did a variable-index `GetElement`, which arm64 compiles to a store and a reload | a PR candidate |
 | Our build files | `Bepu.props`: no strong-name key, net11.0, upstream's Release defines in every configuration, upstream's package metadata | ours only |
 | The hot-path marks | the `//HOT n` comments below | ours only |
 
@@ -35,6 +36,15 @@ arm64, .NET 11, 2026-12-06 (before the friction fix was taken), six interleaved 
 
 Both arms end on the same state hashes. Whole-process instructions retired fell 5 to 6%.
 
+A binned tree build (`new Mesh`, `new BigCompound`; Gemini builds one per terrain and island chunk as it loads), same machine, 2026-12-07, median of 25 builds, three interleaved runs:
+
+| Mesh | Variable-index lane (upstream) | Branch on the axis | |
+|---|---|---|---|
+| grid, 131,072 triangles | 14.6-15.3 ms | 14.1-14.3 ms | -3 to -7% |
+| soup, 120,000 triangles | 26.2-26.5 ms | 22.7-25.1 ms | -5 to -14% |
+
+Both build byte-identical trees (SHA-256 of the nodes). A `Vector128` table lookup (`TBL`) measured the same as the branch.
+
 ## Hot paths
 
 Where a step goes on arm64 once the transposes are vectorized, ranked from sampled stacks over both scenes (a ranking,
@@ -51,8 +61,7 @@ not shares: the sampler is safepoint-biased). Each is marked `//HOT n` in the so
 6. **`MeshReduction.ReduceManifolds`**: scalar, once per convex resting on a mesh.
 
 Not on IotaParticle's path, left as upstream has them: `MathHelper.FastReciprocal` / `FastReciprocalSquareRoot`,
-`Tree.LeftPack` (AVX2 only, uncalled), the tree builder's AVX permute (`Tree_BinnedBuilder`, build time only) and an
-SSE4.1 blend in `BoundingBox`.
+`Tree.LeftPack` (AVX2 only, uncalled) and an SSE4.1 blend in `BoundingBox`.
 
 ## Taking a newer upstream
 

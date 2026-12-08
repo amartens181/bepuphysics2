@@ -357,8 +357,8 @@ partial struct Tree
         //To extract the desired lane, we need to use a variable shuffle mask. At the time of writing, the Vector128 cross platform shuffle did not like variable masks.
         if (Avx.IsSupported)
             return (int)Vector128.ToScalar(Avx.PermuteVar(binIndicesForLeafContinuous.AsVector128(), permuteMask));
-        else if (Vector128.IsHardwareAccelerated)
-            return (int)Vector128.GetElement(binIndicesForLeafContinuous.AsVector128(), axisIndex);
+        //FORK: no variable-index GetElement without AVX: arm64 spills the vector to read one lane. useX/useY are fixed
+        //FORK: for the whole scan, so the branches predict; same trees, a binned build 3-14% faster on arm64 (IOTA.md).
         else
             return (int)(useX ? binIndicesForLeafContinuous.X : useY ? binIndicesForLeafContinuous.Y : binIndicesForLeafContinuous.Z);
     }
