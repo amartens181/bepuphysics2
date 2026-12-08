@@ -51,9 +51,8 @@ Where a step goes on arm64 once the transposes are vectorized, ranked from sampl
 not shares: the sampler is safepoint-biased). Each is marked `//HOT n` in the source.
 
 1. **The contact solve**: `Solver.Solve` and `TwoBodyTypeProcessor.WarmStart` / `Solve` over the `Contact4` batches.
-   A NEON bundle is 4 lanes where AVX2 has 8, so arm64 runs twice the bundles. Candidates: fused multiply-add in the
-   contact functions (`Vector128.FusedMultiplyAdd` on every platform keeps x64 and arm64 agreeing, but moves every
-   result once), and prefetching the next bundle's bodies, which upstream left commented out.
+   A NEON bundle is 4 lanes where AVX2 has 8, so arm64 runs twice the bundles. Both obvious candidates were measured on
+   arm64 and dropped (below, Tried and dropped).
 2. **`BoxPairTester.Test`**: the dearest pair test of a stacked scene.
 3. **`NarrowPhase.UpdateConstraint`** and `HandleOverlap`: scalar bookkeeping once per touching pair every step.
 4. **The broad phase pair walk**: `Tree.GetOverlapsBetweenDifferentNodes`, scalar per node pair.
@@ -62,6 +61,25 @@ not shares: the sampler is safepoint-biased). Each is marked `//HOT n` in the so
 
 Not on IotaParticle's path, left as upstream has them: `MathHelper.FastReciprocal` / `FastReciprocalSquareRoot`,
 `Tree.LeftPack` (AVX2 only, uncalled) and an SSE4.1 blend in `BoundingBox`.
+
+## Tried and dropped
+
+Measured with `Bepu.Bench 5 600` on the same M3 Pro, 2026-12-07, interleaved against the pin `ffc229b0`. Neither is on
+this branch.
+
+- **Fused multiply-add** in the shared math every contact goes through: `Vector.FusedMultiplyAdd` in `Vector3Wide.Dot`,
+  `Cross` and `CrossWithoutOverlap`, and `Symmetric3x3Wide.VectorSandwich`, `TransformWithoutOverlap` and `operator *`.
+  Instructions retired fell 2.3%, cycles did not (flat to +2%), and both scenes stepped within 1-2% of the pin. Results
+  moved (stacks ended on 4,547 constraints, not 4,595), so taking it would retune IotaParticle's games for nothing. The
+  serial chain in a bundle runs through the body velocities each contact updates; the multiplies sit beside it, the M3
+  has floating-point units to spare, and a fused multiply-add (4 cycles) is slower than the add (3) it would put on that
+  chain.
+- **Software prefetch** of the bodies 1, 2, 4 and 8 bundles ahead in `TwoBodyTypeProcessor.WarmStart` and `Solve`: .NET
+  has no arm64 prefetch instruction, so it read both 64-byte lines of each body early. Same state hashes; `stacks` stepped
+  4-8% slower at distances 4 and 8, `rubble` within noise. The bodies of a scene this size (2,592 at 128 bytes) stay in
+  L2, and the out-of-order core already hides that latency, so the reads only add work.
+
+Not measured on x64. A scene far past L2, or an x64 machine, is the reason to try either again.
 
 ## Taking a newer upstream
 

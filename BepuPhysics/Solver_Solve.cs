@@ -1412,7 +1412,7 @@ namespace BepuPhysics
             }
         }
 
-        //HOT 1: the substep loop. On arm64 a bundle is 4 lanes, so it runs twice the bundles AVX2 does. See ../README.md, Hot paths.
+        //HOT 1: the substep loop. On arm64 a bundle is 4 lanes, so it runs twice the bundles AVX2 does. See ../IOTA.md, Hot paths.
         public override void Solve(float totalDt, IThreadDispatcher threadDispatcher = null)
         {
             var substepDt = totalDt / substepCount;

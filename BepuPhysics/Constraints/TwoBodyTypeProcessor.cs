@@ -203,7 +203,7 @@ namespace BepuPhysics.Constraints
             }
         }
 
-        //HOT 1: with WarmStart, the contact solve. Candidates: fused multiply-add in the contact functions (moves results), prefetching the next bundle.
+        //HOT 1: with WarmStart, the contact solve. Fused multiply-add and prefetching were measured on arm64 and dropped: ../../IOTA.md.
         public override void Solve(ref TypeBatch typeBatch, Bodies bodies, float dt, float inverseDt, int startBundle, int exclusiveEndBundle)
         {
             var prestepBundles = typeBatch.PrestepData.As<TPrestepData>();
