@@ -4,6 +4,7 @@ using System.Numerics;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using System.Runtime.Intrinsics;
+using System.Runtime.Intrinsics.Arm;
 using System.Runtime.Intrinsics.X86;
 
 namespace BepuUtilities
@@ -68,6 +69,16 @@ namespace BepuUtilities
             this.Max = max;
         }
 
+        /// <summary>True if lanes X, Y and Z of a comparison mask are all clear; W is ignored.</summary>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        static bool NoneOfXYZ(Vector128<float> mask)
+        {
+            //FORK: arm64 has no movemask; narrowed to 16-bit lanes, X, Y and Z are the low 48 bits of one register.
+            if (AdvSimd.IsSupported)
+                return (AdvSimd.ExtractNarrowingLower(mask.AsUInt32()).AsUInt64().ToScalar() & 0xFFFF_FFFF_FFFFUL) == 0;
+            return (Vector128.ExtractMostSignificantBits(mask) & 0b111) == 0;
+        }
+
         /// <summary>
         /// Checks if two structures with memory layouts equivalent to the <see cref="BoundingBox"/> intersect.
         /// The referenced values must not be in unpinned managed memory.
@@ -102,7 +113,7 @@ namespace BepuUtilities
                 var bMin = Vector128.LoadUnsafe(ref b);
                 var bMax = Vector128.LoadUnsafe(ref Unsafe.Add(ref b, 4));
                 var noIntersectionOnAxes = Vector128.LessThan(aMax, bMin) | Vector128.LessThan(bMax, aMin);
-                return (Vector128.ExtractMostSignificantBits(noIntersectionOnAxes) & 0b111) == 0;
+                return NoneOfXYZ(noIntersectionOnAxes);
             }
             else
             {
@@ -141,7 +152,7 @@ namespace BepuUtilities
             if (Vector128.IsHardwareAccelerated)
             {
                 var noIntersectionOnAxes = Vector128.LessThan(maxA.AsVector128(), minB.AsVector128()) | Vector128.LessThan(maxB.AsVector128(), minA.AsVector128());
-                return (Vector128.ExtractMostSignificantBits(noIntersectionOnAxes) & 0b111) == 0;
+                return NoneOfXYZ(noIntersectionOnAxes);
             }
             return maxA.X >= minB.X & maxA.Y >= minB.Y & maxA.Z >= minB.Z &
                    maxB.X >= minA.X & maxB.Y >= minA.Y & maxB.Z >= minA.Z;
