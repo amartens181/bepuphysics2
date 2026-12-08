@@ -101,7 +101,15 @@ this branch.
   (`DOTNET_JitInlineBudget=60` does the same). Same state hashes; instructions retired fell 6.5%, cycles and steps did
   not move on the M3, nor on an iPhone 12 (A14, NativeAOT), whose three rounds sat inside its own thermal drift.
 
-Not measured on x64. A scene far past L2, or an x64 machine, is the reason to try the first two again.
+- **A branchless 4-wide gather and a leaner scatter** (against `0f57a339`): `GatherState` loaded an empty lane through
+  a pinned 128-byte zero block instead of a `cbnz` per row (24 taken branches per gather down to 4), and
+  `ScatterVelocities` read its four indices once, where the JIT reloaded one per store, and wrote each body's two
+  velocity halves with one `stp`. Same state hashes; instructions retired fell 1.5% and 3%. Cycles and steps did not
+  move on the M3, nor on the iPhone 12 over six rounds rotated in order with a cool-down between runs (stacks medians
+  3.38, 3.36 and 3.44 ms).
+
+Not measured on x64. A scene far past L2, or an x64 machine, is the reason to try the first two again. Every change
+here that cut instructions without touching a dependency chain or a cache miss bought nothing on either Apple core.
 
 ## Taking a newer upstream
 
