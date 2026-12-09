@@ -654,8 +654,9 @@ namespace BepuUtilities
         /// <param name="b">Second vector in the pair.</param>
         /// <returns>Distance between a and b.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static Vector<float> Distance(Vector3Wide a, Vector3Wide b)
+        public static Vector<float> Distance(in Vector3Wide a, in Vector3Wide b)
         {
+            //FORK: in, not by value: the contact solves run out of inline budget and call this, and x64 copied both 96-byte vectors to the stack per call.
             var x = b.X - a.X;
             var y = b.Y - a.Y;
             var z = b.Z - a.Z;
@@ -669,8 +670,9 @@ namespace BepuUtilities
         /// <param name="b">Second vector in the pair.</param>
         /// <returns>Squared distance between a and b.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static Vector<float> DistanceSquared(Vector3Wide a, Vector3Wide b)
+        public static Vector<float> DistanceSquared(in Vector3Wide a, in Vector3Wide b)
         {
+            //FORK: in, as Distance.
             var x = b.X - a.X;
             var y = b.Y - a.Y;
             var z = b.Z - a.Z;

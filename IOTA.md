@@ -13,6 +13,7 @@ min/max rename (its row below).
 | The binned tree builder reads its split axis without a vector spill off AVX | `ComputeBinIndex` picks the lane by branch where upstream did a variable-index `GetElement`, which arm64 compiles to a store and a reload | a PR candidate |
 | Bounding box overlap tests skip the movemask emulation on arm64 | `BoundingBox.IntersectsUnsafe` and `Intersects` read the lane mask with `xtn`, `fmov` and one `tst` where `ExtractMostSignificantBits` became `and`, `ushl`, `addv`, `smov` on every node test of every tree walk | a PR candidate |
 | Vector min/max use the native forms | every `Vector`, `Vector3`, `Vector4` and `Vector128` `Min`/`Max` (about 500 calls, the `.tt` templates included) is `MinNative`/`MaxNative`: since .NET 9 the plain forms follow IEEE NaN and signed-zero rules, a 9-instruction sequence on x64 where `MinNative` is one `vminps`; arm64 compiles both to one `fmin` | a PR candidate once upstream targets .NET 9 or later, where the native forms first exist; its net8.0 package pays the same x64 cost on a .NET 9+ runtime |
+| `Vector3Wide.Distance` takes its vectors by reference | `Distance` and `DistanceSquared` take `in` parameters: the contact solves exhaust the JIT's inline budget, so their twist-friction `Distance` calls stay calls, and x64's calling convention copied both 96-byte vectors through the stack each time (arm64 passes them in registers) | a PR candidate |
 | Our build files | `Bepu.props`: no strong-name key, net11.0, upstream's Release defines in every configuration, upstream's package metadata | ours only |
 | The hot-path marks | the `//HOT n` comments below | ours only |
 
@@ -75,6 +76,17 @@ Same state hashes on the Deck, and on the M3, where the machine code is identica
 ahead of time for a box and capsule scene, has 7% fewer instructions; its `vblendvps` count fell from 1,525 to 300.
 The forms differ only on a NaN or on two zeros of opposite sign, where x64 returns the second operand, as
 `Vector.Min` itself did on .NET 8.
+
+`Distance` by reference (2026-12-08): found by `perf` on the Deck, where the 10-instruction function took 5.5% of
+`stacks`. Same Deck and bench, four interleaved rounds:
+
+| Scene | By value | By reference | |
+|---|---|---|---|
+| stacks | 5.09-5.23 ms | 4.53-4.73 ms | about -10% |
+| rubble | 3.93-4.12 ms | 3.91-3.97 ms | none |
+
+Same state hashes on the Deck and the M3; the M3's times do not move. It was the only function in bepu's x64 build that
+took a wide vector struct by value.
 
 ## Hot paths
 
