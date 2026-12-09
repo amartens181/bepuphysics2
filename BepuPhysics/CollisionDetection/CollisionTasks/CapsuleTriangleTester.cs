@@ -28,7 +28,7 @@ namespace BepuPhysics.CollisionDetection.CollisionTasks
             Vector3Wide.Dot(edgeDirection, offsetB, out var dbOffsetB);
             Vector3Wide.Dot(capsuleAxis, edgeDirection, out var dadb);
             //Note potential division by zero when the axes are parallel. Arbitrarily clamp; near zero values will instead produce extreme values which get clamped to reasonable results.
-            ta = (daOffsetB - dbOffsetB * dadb) / Vector.Max(new Vector<float>(1e-15f), Vector<float>.One - dadb * dadb);
+            ta = (daOffsetB - dbOffsetB * dadb) / Vector.MaxNative(new Vector<float>(1e-15f), Vector<float>.One - dadb * dadb);
             //tb = ta * (da * db) - db * (b - a)
             tb = ta * dadb - dbOffsetB;
 
@@ -37,15 +37,15 @@ namespace BepuPhysics.CollisionDetection.CollisionTasks
             //The projected intervals are:
             //B onto A: (0 or edgeLength) * (da * db) + da * offsetB
             //A onto B: +-AHalfLength * (da * db) - db * offsetB
-            var ta0 = Vector.Max(-capsuleHalfLength, Vector.Min(capsuleHalfLength, daOffsetB));
-            var ta1 = Vector.Min(capsuleHalfLength, Vector.Max(-capsuleHalfLength, daOffsetB + edgeLength * dadb));
-            var aMin = Vector.Min(ta0, ta1);
-            var aMax = Vector.Max(ta0, ta1);
+            var ta0 = Vector.MaxNative(-capsuleHalfLength, Vector.MinNative(capsuleHalfLength, daOffsetB));
+            var ta1 = Vector.MinNative(capsuleHalfLength, Vector.MaxNative(-capsuleHalfLength, daOffsetB + edgeLength * dadb));
+            var aMin = Vector.MinNative(ta0, ta1);
+            var aMax = Vector.MaxNative(ta0, ta1);
             var aOntoBOffset = capsuleHalfLength * Vector.Abs(dadb);
-            bMin = Vector.Max(Vector<float>.Zero, Vector.Min(edgeLength, -aOntoBOffset - dbOffsetB));
-            bMax = Vector.Min(edgeLength, Vector.Max(Vector<float>.Zero, aOntoBOffset - dbOffsetB));
-            ta = Vector.Min(Vector.Max(ta, aMin), aMax);
-            tb = Vector.Min(Vector.Max(tb, bMin), bMax);
+            bMin = Vector.MaxNative(Vector<float>.Zero, Vector.MinNative(edgeLength, -aOntoBOffset - dbOffsetB));
+            bMax = Vector.MinNative(edgeLength, Vector.MaxNative(Vector<float>.Zero, aOntoBOffset - dbOffsetB));
+            ta = Vector.MinNative(Vector.MaxNative(ta, aMin), aMax);
+            tb = Vector.MinNative(Vector.MaxNative(tb, bMin), bMax);
 
             Vector3Wide.Scale(capsuleAxis, ta, out var closestPointOnCapsule);
             Vector3Wide.Add(closestPointOnCapsule, capsuleCenter, out closestPointOnCapsule);
@@ -86,7 +86,7 @@ namespace BepuPhysics.CollisionDetection.CollisionTasks
             Vector3Wide.Dot(triangle.B, normal, out var nb);
             Vector3Wide.Dot(triangle.C, normal, out var nc);
             //Normal calibration implies largest triangle value.
-            var extremeOnTriangle = Vector.Max(na, Vector.Max(nb, nc));
+            var extremeOnTriangle = Vector.MaxNative(na, Vector.MaxNative(nb, nc));
             depth = extremeOnTriangle - extremeOnCapsule;
         }
 
@@ -101,7 +101,7 @@ namespace BepuPhysics.CollisionDetection.CollisionTasks
             Vector3Wide.Dot(capsuleAxis, edgePlaneNormal, out var velocity);
             //Note that near-zero denominators (parallel axes) result in a properly signed large finite value.
             var velocityIsPositive = Vector.GreaterThan(velocity, Vector<float>.Zero);
-            var t = Vector.ConditionalSelect(velocityIsPositive, -distance, distance) / Vector.Max(new Vector<float>(1e-15f), Vector.Abs(velocity));
+            var t = Vector.ConditionalSelect(velocityIsPositive, -distance, distance) / Vector.MaxNative(new Vector<float>(1e-15f), Vector.Abs(velocity));
             //The final interval is going to be max(entryAB, entryBC, entryCA) to min(exitAB, exitBC, exitCA). 
             //An intersection is considered an 'entry' if the ray direction opposes the plane normal.
             entry = Vector.ConditionalSelect(velocityIsPositive, new Vector<float>(-float.MaxValue), t);
@@ -176,7 +176,7 @@ namespace BepuPhysics.CollisionDetection.CollisionTasks
             tb = Vector.ConditionalSelect(useAC, tbCandidate, tb);
             bMin = Vector.ConditionalSelect(useAC, bMinCandidate, bMin);
             bMax = Vector.ConditionalSelect(useAC, bMaxCandidate, bMax);
-            edgeDepth = Vector.Min(edgeDepthCandidate, edgeDepth);
+            edgeDepth = Vector.MinNative(edgeDepthCandidate, edgeDepth);
 
             Vector3Wide.Subtract(b.C, b.B, out var bc);
             TestEdge(triangle, faceNormal, triangle.B, bc, localOffsetA, localCapsuleAxis, a.HalfLength,
@@ -189,9 +189,9 @@ namespace BepuPhysics.CollisionDetection.CollisionTasks
             tb = Vector.ConditionalSelect(useBC, tbCandidate, tb);
             bMin = Vector.ConditionalSelect(useBC, bMinCandidate, bMin);
             bMax = Vector.ConditionalSelect(useBC, bMaxCandidate, bMax);
-            edgeDepth = Vector.Min(edgeDepthCandidate, edgeDepth);
+            edgeDepth = Vector.MinNative(edgeDepthCandidate, edgeDepth);
 
-            var depth = Vector.Min(edgeDepth, faceDepth);
+            var depth = Vector.MinNative(edgeDepth, faceDepth);
             var useEdge = Vector.LessThan(edgeDepth, faceDepth);
             Vector3Wide.ConditionalSelect(useEdge, edgeNormal, faceNormal, out var localNormal);
             Vector3Wide.Dot(localNormal, faceNormal, out var localNormalDotFaceNormal);
@@ -233,7 +233,7 @@ namespace BepuPhysics.CollisionDetection.CollisionTasks
                 const float upperThresholdAngle = 0.05f;
                 const float lowerThreshold = lowerThresholdAngle * lowerThresholdAngle;
                 const float upperThreshold = upperThresholdAngle * upperThresholdAngle;
-                var intervalWeight = Vector.Max(Vector<float>.Zero, Vector.Min(Vector<float>.One, (new Vector<float>(upperThreshold) - squaredAngle) * new Vector<float>(1f / (upperThreshold - lowerThreshold))));
+                var intervalWeight = Vector.MaxNative(Vector<float>.Zero, Vector.MinNative(Vector<float>.One, (new Vector<float>(upperThreshold) - squaredAngle) * new Vector<float>(1f / (upperThreshold - lowerThreshold))));
                 //Note that we're working with tb, the edge parameter, rather than the capsule value. Triangle-related contacts must be on the triangle because of boundary smoothing.
                 var weightedTb = tb - tb * intervalWeight;
                 bMin = intervalWeight * bMin + weightedTb;
@@ -268,17 +268,17 @@ namespace BepuPhysics.CollisionDetection.CollisionTasks
                 //Winding matters. ab, bc, ca.
                 Vector3Wide.Negate(ac, out var ca);
                 ClipAgainstEdgePlane(triangle.A, ca, faceNormal, localOffsetA, localCapsuleAxis, out var caEntry, out var caExit);
-                var triangleIntervalMin = Vector.Max(abEntry, Vector.Max(bcEntry, caEntry));
-                var triangleIntervalMax = Vector.Min(abExit, Vector.Min(bcExit, caExit));
+                var triangleIntervalMin = Vector.MaxNative(abEntry, Vector.MaxNative(bcEntry, caEntry));
+                var triangleIntervalMax = Vector.MinNative(abExit, Vector.MinNative(bcExit, caExit));
 
                 var negativeHalfLength = -a.HalfLength;
-                var overlapIntervalMin = Vector.Max(triangleIntervalMin, negativeHalfLength);
-                var overlapIntervalMax = Vector.Min(triangleIntervalMax, a.HalfLength);
+                var overlapIntervalMin = Vector.MaxNative(triangleIntervalMin, negativeHalfLength);
+                var overlapIntervalMax = Vector.MinNative(triangleIntervalMax, a.HalfLength);
                 //We'll be clamping from both sides for the purposes of generating good face contacts, but that means the one contact case won't have a unilaterally clamped interval to work with.
                 //So perform that test up front.
                 var intervalIsValidForSecondContact = Vector.GreaterThanOrEqual(overlapIntervalMax, overlapIntervalMin);
-                overlapIntervalMin = Vector.Min(overlapIntervalMin, a.HalfLength);
-                overlapIntervalMax = Vector.Max(overlapIntervalMax, negativeHalfLength);
+                overlapIntervalMin = Vector.MinNative(overlapIntervalMin, a.HalfLength);
+                overlapIntervalMax = Vector.MaxNative(overlapIntervalMax, negativeHalfLength);
                 Vector3Wide.Scale(localCapsuleAxis, overlapIntervalMin, out var clippedOnA0);
                 Vector3Wide.Add(clippedOnA0, localOffsetA, out clippedOnA0);
                 //distanceAlongNormalA0 = dot(a0, faceNormal) - dot(triangleCenter, faceNormal), and triangleCenter is zero since we're working locally to the triangle.

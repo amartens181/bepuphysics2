@@ -70,7 +70,7 @@ namespace BepuPhysics.Constraints
                 //so there's no need to worry about the case where the comparison is equal.
                 ref var bundle = ref bodyReferences[bundleIndex];
                 //Avoiding some branches and scalar work. Could do better with platform intrinsics on some architectures.
-                var bundleMin = Vector.Min(Vector.Min(bundle.IndexA, bundle.IndexB), bundle.IndexC);
+                var bundleMin = Vector.MinNative(Vector.MinNative(bundle.IndexA, bundle.IndexB), bundle.IndexC);
                 return GatherScatter.Get(ref bundleMin, innerIndex);
                 //TODO: Note that we could do quite a bit better by generating sort keys in a fully vectorized way. Would require some changes in the caller, but it's doable-
                 //these sorts are done across contiguous regions, after all.

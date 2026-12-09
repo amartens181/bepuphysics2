@@ -32,7 +32,7 @@ namespace BepuPhysics.Trees
             //because a parallel ray will never actually intersect the surface. The resulting intervals are practical approximations of the 'true' infinite intervals.
             //2) To compensate for the clamp and abs, we reintroduce the sign in the numerator.
             //TODO: There is a small chance that a gather/scatter vectorized implementation would be a win. Pretty questionable, though.
-            treeRay.InverseDirection = new Vector3(direction.X < 0 ? -1 : 1, direction.Y < 0 ? -1 : 1, direction.Z < 0 ? -1 : 1) / Vector3.Max(new Vector3(1e-15f), Vector3.Abs(direction));
+            treeRay.InverseDirection = new Vector3(direction.X < 0 ? -1 : 1, direction.Y < 0 ? -1 : 1, direction.Z < 0 ? -1 : 1) / Vector3.MaxNative(new Vector3(1e-15f), Vector3.Abs(direction));
             treeRay.MaximumT = maximumT;
             treeRay.OriginOverDirection = origin * treeRay.InverseDirection;
         }
@@ -246,21 +246,21 @@ namespace BepuPhysics.Trees
             //TODO: This is a good spot for FMA if/when we swap over to platform intrinsics.
             var tX0 = min.X * ray.InverseDirection.X - ray.OriginOverDirection.X;
             var tX1 = max.X * ray.InverseDirection.X - ray.OriginOverDirection.X;
-            var tMinX = Vector.Min(tX0, tX1);
-            var tMaxX = Vector.Max(tX0, tX1);
+            var tMinX = Vector.MinNative(tX0, tX1);
+            var tMaxX = Vector.MaxNative(tX0, tX1);
 
             var tY0 = min.Y * ray.InverseDirection.Y - ray.OriginOverDirection.Y;
             var tY1 = max.Y * ray.InverseDirection.Y - ray.OriginOverDirection.Y;
-            var tMinY = Vector.Min(tY0, tY1);
-            var tMaxY = Vector.Max(tY0, tY1);
+            var tMinY = Vector.MinNative(tY0, tY1);
+            var tMaxY = Vector.MaxNative(tY0, tY1);
 
             var tZ0 = min.Z * ray.InverseDirection.Z - ray.OriginOverDirection.Z;
             var tZ1 = max.Z * ray.InverseDirection.Z - ray.OriginOverDirection.Z;
-            var tMinZ = Vector.Min(tZ0, tZ1);
-            var tMaxZ = Vector.Max(tZ0, tZ1);
+            var tMinZ = Vector.MinNative(tZ0, tZ1);
+            var tMaxZ = Vector.MaxNative(tZ0, tZ1);
 
-            tMin = Vector.Max(Vector.Max(Vector<float>.Zero, tMinX), Vector.Max(tMinY, tMinZ));
-            var tMax = Vector.Min(Vector.Min(ray.MaximumT, tMaxX), Vector.Min(tMaxY, tMaxZ));
+            tMin = Vector.MaxNative(Vector.MaxNative(Vector<float>.Zero, tMinX), Vector.MaxNative(tMinY, tMinZ));
+            var tMax = Vector.MinNative(Vector.MinNative(ray.MaximumT, tMaxX), Vector.MinNative(tMaxY, tMaxZ));
             intersected = Vector.LessThanOrEqual(tMin, tMax);
         }
 

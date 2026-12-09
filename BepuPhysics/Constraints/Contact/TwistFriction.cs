@@ -33,7 +33,7 @@ namespace BepuPhysics.Constraints.Contact
             var negatedCSI = (csvA - negatedCSVB) * effectiveMass; //Since there is no bias or softness to give us the negative, we just do it when we apply to the accumulated impulse.
 
             var previousAccumulated = accumulatedImpulse;
-            accumulatedImpulse = Vector.Min(maximumImpulse, Vector.Max(-maximumImpulse, accumulatedImpulse - negatedCSI));
+            accumulatedImpulse = Vector.MinNative(maximumImpulse, Vector.MaxNative(-maximumImpulse, accumulatedImpulse - negatedCSI));
 
             correctiveCSI = accumulatedImpulse - previousAccumulated;
 

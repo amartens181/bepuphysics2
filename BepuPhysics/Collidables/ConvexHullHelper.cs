@@ -106,7 +106,7 @@ namespace BepuPhysics.Collidables
             Vector3Wide.Dot(basisX, toCandidate, out x);
             //If x is negative, that means some numerical issue has resulted in a point beyond the bounding plane that generated this face request.
             //We'll treat it as if it's on the plane. (The reason we bother with this clamp is the sign assumption built into our angle comparison, detailed above.)
-            x = Vector.Max(Vector<float>.Zero, x);
+            x = Vector.MaxNative(Vector<float>.Zero, x);
             Vector3Wide.Dot(basisY, toCandidate, out y);
             var bestY = y;
             var bestX = x;
@@ -130,7 +130,7 @@ namespace BepuPhysics.Collidables
                 x = ref projectedOnX[i];
                 y = ref projectedOnY[i];
                 Vector3Wide.Dot(basisX, toCandidate, out x);
-                x = Vector.Max(Vector<float>.Zero, x); //Same as earlier- protect against numerical error finding points beyond the bounding plane.
+                x = Vector.MaxNative(Vector<float>.Zero, x); //Same as earlier- protect against numerical error finding points beyond the bounding plane.
                 Vector3Wide.Dot(basisY, toCandidate, out y);
 
                 var candidateIndices = indexOffsets + new Vector<int>(i << BundleIndexing.VectorShift);
@@ -683,7 +683,7 @@ namespace BepuPhysics.Collidables
                 var bundleIndices = new Vector<int>(i << BundleIndexing.VectorShift) + indexOffsetBundle;
                 Vector3Wide.DistanceSquared(pointBundles[i], centroidBundle, out var distanceSquaredCandidate);
                 mostDistantIndicesBundle = Vector.ConditionalSelect(Vector.GreaterThan(distanceSquaredCandidate, distanceSquaredBundle), bundleIndices, mostDistantIndicesBundle);
-                distanceSquaredBundle = Vector.Max(distanceSquaredBundle, distanceSquaredCandidate);
+                distanceSquaredBundle = Vector.MaxNative(distanceSquaredBundle, distanceSquaredCandidate);
             }
             var bestDistanceSquared = distanceSquaredBundle[0];
             var initialIndex = mostDistantIndicesBundle[0];

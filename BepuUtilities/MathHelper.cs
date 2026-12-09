@@ -353,7 +353,7 @@ namespace BepuUtilities
         public static Vector<float> Acos(Vector<float> x)
         {
             var negativeInput = Vector.LessThan(x, Vector<float>.Zero);
-            x = Vector.Min(Vector<float>.One, Vector.Abs(x));
+            x = Vector.MinNative(Vector<float>.One, Vector.Abs(x));
             //Rational approximation (scaling sqrt(1-x)) over [0, 1], use symmetry for the rest. TODO: FMA would help with precision.
             var numerator = Vector.SquareRoot(Vector<float>.One - x) * (new Vector<float>(62.95741097600742f) + x * (new Vector<float>(69.6550664543659f) + x * (new Vector<float>(17.54512349463405f) + x * 0.6022076120669532f)));
             var denominator = new Vector<float>(40.07993264439811f) + x * (new Vector<float>(49.81949855726789f) + x * (new Vector<float>(15.703851745284796f) + x));

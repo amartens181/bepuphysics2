@@ -33,14 +33,14 @@ namespace BepuPhysics
             An extra few dozen ALU cycles is unlikely to meaningfully change the execution time.
             2) Shrinking the bounding box reduces the number of collision pairs. Collision pairs are expensive- many times more expensive than the cost of shrinking the bounding box.
             */
-            var a = Vector.Min(angularSpeed * vectorDt, new Vector<float>(MathHelper.Pi / 3f));
+            var a = Vector.MinNative(angularSpeed * vectorDt, new Vector<float>(MathHelper.Pi / 3f));
             var a2 = a * a;
             var a4 = a2 * a2;
             var a6 = a4 * a2;
             var cosAngleMinusOne = a2 * new Vector<float>(-1f / 2f) + a4 * new Vector<float>(1f / 24f) - a6 * new Vector<float>(1f / 720f);
             //Note that it's impossible for angular motion to cause an increase in bounding box size beyond (maximumRadius-minimumRadius) on any given axis.
             //That value, or a conservative approximation, is stored as the maximum angular expansion.
-            return Vector.Min(maximumAngularExpansion,
+            return Vector.MinNative(maximumAngularExpansion,
                 Vector.SquareRoot(new Vector<float>(-2f) * maximumRadius * maximumRadius * cosAngleMinusOne));
         }
 
@@ -144,8 +144,8 @@ namespace BepuPhysics
             var linearDisplacement = linearVelocity * dt;
             var zero = Vector3.Zero;
             var broadcastExpansion = new Vector3(angularExpansion);
-            minExpansion = Vector3.Min(zero, linearDisplacement) - broadcastExpansion;
-            maxExpansion = Vector3.Max(zero, linearDisplacement) + broadcastExpansion;
+            minExpansion = Vector3.MinNative(zero, linearDisplacement) - broadcastExpansion;
+            maxExpansion = Vector3.MaxNative(zero, linearDisplacement) + broadcastExpansion;
         }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -154,13 +154,13 @@ namespace BepuPhysics
         {
             var linearDisplacement = linearVelocity * dt;
             Vector3 zero = default;
-            minExpansion = Vector3.Min(zero, linearDisplacement);
-            maxExpansion = Vector3.Max(zero, linearDisplacement);
+            minExpansion = Vector3.MinNative(zero, linearDisplacement);
+            maxExpansion = Vector3.MaxNative(zero, linearDisplacement);
             var angularExpansion = new Vector3(GetAngularBoundsExpansion(angularVelocity.Length(), dt, maximumRadius, maximumAngularExpansion));
 
             var maximumAllowedExpansionBroadcasted = new Vector3(maximumAllowedExpansion);
-            minExpansion = Vector3.Max(-maximumAllowedExpansionBroadcasted, minExpansion - angularExpansion);
-            maxExpansion = Vector3.Min(maximumAllowedExpansionBroadcasted, maxExpansion + angularExpansion);
+            minExpansion = Vector3.MaxNative(-maximumAllowedExpansionBroadcasted, minExpansion - angularExpansion);
+            maxExpansion = Vector3.MinNative(maximumAllowedExpansionBroadcasted, maxExpansion + angularExpansion);
         }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -220,8 +220,8 @@ namespace BepuPhysics
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static void ExpandBoundingBox(Vector3 expansion, ref Vector3 min, ref Vector3 max)
         {
-            var minExpansion = Vector3.Min(default, expansion);
-            var maxExpansion = Vector3.Max(default, expansion);
+            var minExpansion = Vector3.MinNative(default, expansion);
+            var maxExpansion = Vector3.MaxNative(default, expansion);
             min += minExpansion;
             max += maxExpansion;
         }

@@ -143,8 +143,8 @@ namespace BepuPhysics.Trees
             for (int i = 1; i < count; ++i)
             {
                 var centroid = resources.Centroids + localIndexMap[i];
-                centroidBoundingBox.Min = Vector3.Min(*centroid, centroidBoundingBox.Min);
-                centroidBoundingBox.Max = Vector3.Max(*centroid, centroidBoundingBox.Max);
+                centroidBoundingBox.Min = Vector3.MinNative(*centroid, centroidBoundingBox.Min);
+                centroidBoundingBox.Max = Vector3.MaxNative(*centroid, centroidBoundingBox.Max);
             }
 
             //Bin along all three axes simultaneously.
@@ -213,7 +213,7 @@ namespace BepuPhysics.Trees
             for (int i = 0; i < count; ++i)
             {
                 var subtreeIndex = localIndexMap[i];
-                var binIndices = Vector3.Min((resources.Centroids[subtreeIndex] - centroidBoundingBox.Min) * inverseBinSize, maximumBinIndex);
+                var binIndices = Vector3.MinNative((resources.Centroids[subtreeIndex] - centroidBoundingBox.Min) * inverseBinSize, maximumBinIndex);
                 var x = (int)binIndices.X;
                 var y = (int)binIndices.Y;
                 var z = (int)binIndices.Z;

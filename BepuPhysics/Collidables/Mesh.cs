@@ -78,8 +78,8 @@ namespace BepuPhysics.Collidables
             {
                 ref var t = ref triangles[i];
                 ref var subtree = ref subtrees[i];
-                subtree.Min = Vector3.Min(t.A, Vector3.Min(t.B, t.C));
-                subtree.Max = Vector3.Max(t.A, Vector3.Max(t.B, t.C));
+                subtree.Min = Vector3.MinNative(t.A, Vector3.MinNative(t.B, t.C));
+                subtree.Max = Vector3.MaxNative(t.A, Vector3.MaxNative(t.B, t.C));
                 subtree.LeafCount = 1;
                 subtree.Index = Tree.Encode(i);
             }
@@ -245,12 +245,12 @@ namespace BepuPhysics.Collidables
                 Matrix3x3.Transform(scale * triangle.A, r, out var a);
                 Matrix3x3.Transform(scale * triangle.B, r, out var b);
                 Matrix3x3.Transform(scale * triangle.C, r, out var c);
-                var min0 = Vector3.Min(a, b);
-                var min1 = Vector3.Min(c, min);
-                var max0 = Vector3.Max(a, b);
-                var max1 = Vector3.Max(c, max);
-                min = Vector3.Min(min0, min1);
-                max = Vector3.Max(max0, max1);
+                var min0 = Vector3.MinNative(a, b);
+                var min1 = Vector3.MinNative(c, min);
+                var max0 = Vector3.MaxNative(a, b);
+                var max1 = Vector3.MaxNative(c, max);
+                min = Vector3.MinNative(min0, min1);
+                max = Vector3.MaxNative(max0, max1);
             }
         }
 
@@ -354,7 +354,7 @@ namespace BepuPhysics.Collidables
                 var scaledMax = mesh.inverseScale * pair.Max;
                 enumerator.Overlaps = Unsafe.AsPointer(ref overlaps.GetOverlapsForPair(i));
                 //Take a min/max to compensate for negative scales.
-                mesh.Tree.GetOverlaps(Vector3.Min(scaledMin, scaledMax), Vector3.Max(scaledMin, scaledMax), pool, ref enumerator);
+                mesh.Tree.GetOverlaps(Vector3.MinNative(scaledMin, scaledMax), Vector3.MaxNative(scaledMin, scaledMax), pool, ref enumerator);
             }
         }
 
@@ -368,7 +368,7 @@ namespace BepuPhysics.Collidables
             enumerator.Pool = pool;
             enumerator.Overlaps = overlaps;
             //Take a min/max to compensate for negative scales.
-            Tree.Sweep(Vector3.Min(scaledMin, scaledMax), Vector3.Max(scaledMin, scaledMax), scaledSweep, maximumT, pool, ref enumerator);
+            Tree.Sweep(Vector3.MinNative(scaledMin, scaledMax), Vector3.MaxNative(scaledMin, scaledMax), scaledSweep, maximumT, pool, ref enumerator);
         }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -379,7 +379,7 @@ namespace BepuPhysics.Collidables
             //Take a min/max to compensate for negative scales.
             var scaledMin = min * inverseScale;
             var scaledMax = max * inverseScale;
-            Tree.GetOverlaps(Vector3.Min(scaledMin, scaledMax), Vector3.Max(scaledMin, scaledMax), pool, ref enumerator);
+            Tree.GetOverlaps(Vector3.MinNative(scaledMin, scaledMax), Vector3.MaxNative(scaledMin, scaledMax), pool, ref enumerator);
         }
 
         public struct MeshTriangleSource : ITriangleSource

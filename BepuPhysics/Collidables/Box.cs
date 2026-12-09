@@ -81,14 +81,14 @@ namespace BepuPhysics.Collidables
             //because a parallel ray will never actually intersect the surface. The resulting intervals are practical approximations of the 'true' infinite intervals.
             //2) To compensate for the clamp and abs, we reintroduce the sign in the numerator. Note that it has the reverse sign since it will be applied to the offset to get the T value.
             var offsetToTScale =
-                new Vector3(localDirection.X < 0 ? 1 : -1, localDirection.Y < 0 ? 1 : -1, localDirection.Z < 0 ? 1 : -1) / Vector3.Max(new Vector3(1e-15f), Vector3.Abs(localDirection));
+                new Vector3(localDirection.X < 0 ? 1 : -1, localDirection.Y < 0 ? 1 : -1, localDirection.Z < 0 ? 1 : -1) / Vector3.MaxNative(new Vector3(1e-15f), Vector3.Abs(localDirection));
 
             //Compute impact times for each pair of planes in local space.
             var halfExtent = new Vector3(HalfWidth, HalfHeight, HalfLength);
             var negativeT = (localOffset - halfExtent) * offsetToTScale;
             var positiveT = (localOffset + halfExtent) * offsetToTScale;
-            var entryT = Vector3.Min(negativeT, positiveT);
-            var exitT = Vector3.Max(negativeT, positiveT);
+            var entryT = Vector3.MinNative(negativeT, positiveT);
+            var exitT = Vector3.MaxNative(negativeT, positiveT);
 
             //In order for an impact to occur, the ray must enter all three slabs formed by the axis planes before exiting any of them.
             //In other words, the first exit must occur after the last entry.
@@ -218,7 +218,7 @@ namespace BepuPhysics.Collidables
             Vector3Wide.Negate(max, out min);
 
             maximumRadius = Vector.SquareRoot(HalfWidth * HalfWidth + HalfHeight * HalfHeight + HalfLength * HalfLength);
-            maximumAngularExpansion = maximumRadius - Vector.Min(HalfWidth, Vector.Min(HalfHeight, HalfLength));
+            maximumAngularExpansion = maximumRadius - Vector.MinNative(HalfWidth, Vector.MinNative(HalfHeight, HalfLength));
         }
 
         public static int MinimumWideRayCount
@@ -244,9 +244,9 @@ namespace BepuPhysics.Collidables
             var negativeOne = -Vector<float>.One;
             var epsilon = new Vector<float>(1e-15f);
             Vector3Wide offsetToTScale;
-            offsetToTScale.X = Vector.ConditionalSelect(Vector.GreaterThan(localDirection.X, Vector<float>.Zero), negativeOne, Vector<float>.One) / Vector.Max(epsilon, Vector.Abs(localDirection.X));
-            offsetToTScale.Y = Vector.ConditionalSelect(Vector.GreaterThan(localDirection.Y, Vector<float>.Zero), negativeOne, Vector<float>.One) / Vector.Max(epsilon, Vector.Abs(localDirection.Y));
-            offsetToTScale.Z = Vector.ConditionalSelect(Vector.GreaterThan(localDirection.Z, Vector<float>.Zero), negativeOne, Vector<float>.One) / Vector.Max(epsilon, Vector.Abs(localDirection.Z));
+            offsetToTScale.X = Vector.ConditionalSelect(Vector.GreaterThan(localDirection.X, Vector<float>.Zero), negativeOne, Vector<float>.One) / Vector.MaxNative(epsilon, Vector.Abs(localDirection.X));
+            offsetToTScale.Y = Vector.ConditionalSelect(Vector.GreaterThan(localDirection.Y, Vector<float>.Zero), negativeOne, Vector<float>.One) / Vector.MaxNative(epsilon, Vector.Abs(localDirection.Y));
+            offsetToTScale.Z = Vector.ConditionalSelect(Vector.GreaterThan(localDirection.Z, Vector<float>.Zero), negativeOne, Vector<float>.One) / Vector.MaxNative(epsilon, Vector.Abs(localDirection.Z));
 
             //Compute impact times for each pair of planes in local space.
             Vector3Wide negativeT, positiveT;
@@ -257,17 +257,17 @@ namespace BepuPhysics.Collidables
             positiveT.Y = (localOffset.Y + HalfHeight) * offsetToTScale.Y;
             positiveT.Z = (localOffset.Z + HalfLength) * offsetToTScale.Z;
             Vector3Wide entryT, exitT;
-            entryT.X = Vector.Min(negativeT.X, positiveT.X);
-            entryT.Y = Vector.Min(negativeT.Y, positiveT.Y);
-            entryT.Z = Vector.Min(negativeT.Z, positiveT.Z);
-            exitT.X = Vector.Max(negativeT.X, positiveT.X);
-            exitT.Y = Vector.Max(negativeT.Y, positiveT.Y);
-            exitT.Z = Vector.Max(negativeT.Z, positiveT.Z);
+            entryT.X = Vector.MinNative(negativeT.X, positiveT.X);
+            entryT.Y = Vector.MinNative(negativeT.Y, positiveT.Y);
+            entryT.Z = Vector.MinNative(negativeT.Z, positiveT.Z);
+            exitT.X = Vector.MaxNative(negativeT.X, positiveT.X);
+            exitT.Y = Vector.MaxNative(negativeT.Y, positiveT.Y);
+            exitT.Z = Vector.MaxNative(negativeT.Z, positiveT.Z);
             //In order for an impact to occur, the ray must enter all three slabs formed by the axis planes before exiting any of them.
             //In other words, the first exit must occur after the last entry.
-            var earliestExit = Vector.Min(Vector.Min(exitT.X, exitT.Y), exitT.Z);
-            var earliestEntry = Vector.Max(Vector.Max(entryT.X, entryT.Y), entryT.Z);
-            t = Vector.Max(Vector<float>.Zero, earliestEntry);
+            var earliestExit = Vector.MinNative(Vector.MinNative(exitT.X, exitT.Y), exitT.Z);
+            var earliestEntry = Vector.MaxNative(Vector.MaxNative(entryT.X, entryT.Y), entryT.Z);
+            t = Vector.MaxNative(Vector<float>.Zero, earliestEntry);
             intersected = Vector.LessThanOrEqual(t, earliestExit);
 
             var useX = Vector.Equals(earliestEntry, entryT.X);

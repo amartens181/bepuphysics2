@@ -133,7 +133,7 @@ namespace BepuPhysics.Constraints
             Vector3Wide.Dot(jacobianC, jacobianC, out contributionC);
             var jacobianLengthSquared = contributionA + contributionB + contributionC;
             //Guard against the degenerate case where edges are parallel/antiparallel (triangle collapses to a line).
-            jacobianLengthSquared = Vector.Max(new Vector<float>(1e-14f), jacobianLengthSquared);
+            jacobianLengthSquared = Vector.MaxNative(new Vector<float>(1e-14f), jacobianLengthSquared);
             inverseJacobianLength = MathHelper.FastReciprocalSquareRoot(jacobianLengthSquared);
         }
 
@@ -167,7 +167,7 @@ namespace BepuPhysics.Constraints
             //With the unit-length jacobian, the inverse effective mass is a weighted average of inverse masses, always bounded.
             //Guard against degenerate configurations (e.g. triangle collapsed to a line) where all jacobian contributions are zero,
             //which would cause a division by zero when computing the effective mass.
-            var inverseEffectiveMass = Vector.Max(new Vector<float>(1e-14f),
+            var inverseEffectiveMass = Vector.MaxNative(new Vector<float>(1e-14f),
                 inverseJacobianLengthSquared * (contributionA * inertiaA.InverseMass + contributionB * inertiaB.InverseMass + contributionC * inertiaC.InverseMass));
 
             SpringSettingsWide.ComputeSpringiness(prestep.SpringSettings, dt, out var positionErrorToVelocity, out var effectiveMassCFMScale, out var softnessImpulseScale);

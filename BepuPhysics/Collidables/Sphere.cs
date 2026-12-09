@@ -179,7 +179,7 @@ namespace BepuPhysics.Collidables
             //Move the origin up to the earliest possible impact time. This isn't necessary for math reasons, but it does help avoid some numerical problems.
             Vector3Wide.Subtract(rayWide.Origin, pose.Position, out var o);
             Vector3Wide.Dot(o, d, out var dot);
-            var tOffset = Vector.Max(Vector<float>.Zero, -dot - Radius);
+            var tOffset = Vector.MaxNative(Vector<float>.Zero, -dot - Radius);
             Vector3Wide.Scale(d, tOffset, out var oOffset);
             Vector3Wide.Add(oOffset, o, out o);
             Vector3Wide.Dot(o, d, out var b);
@@ -196,7 +196,7 @@ namespace BepuPhysics.Collidables
                 Vector.GreaterThanOrEqual(discriminant, Vector<float>.Zero));
 
 
-            t = Vector.Max(-tOffset, -b - Vector.SquareRoot(discriminant));
+            t = Vector.MaxNative(-tOffset, -b - Vector.SquareRoot(discriminant));
             Vector3Wide.Scale(d, t, out oOffset);
             Vector3Wide.Add(o, oOffset, out normal);
             var inverseRadius = Vector<float>.One / Radius;

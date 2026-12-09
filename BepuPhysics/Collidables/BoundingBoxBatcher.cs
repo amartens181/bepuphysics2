@@ -189,7 +189,7 @@ namespace BepuPhysics
                 var minimumSpeculativeMargin = new Vector<float>(minimumMarginSpan);
                 var maximumSpeculativeMargin = new Vector<float>(maximumMarginSpan);
                 var allowExpansionBeyondSpeculativeMargin = new Vector<int>(allowExpansionBeyondSpeculativeMarginSpan);
-                speculativeMargin = Vector.Max(minimumSpeculativeMargin, Vector.Min(maximumSpeculativeMargin, speculativeMargin));
+                speculativeMargin = Vector.MaxNative(minimumSpeculativeMargin, Vector.MinNative(maximumSpeculativeMargin, speculativeMargin));
                 var maximumBoundsExpansion = Vector.ConditionalSelect(allowExpansionBeyondSpeculativeMargin, new Vector<float>(float.MaxValue), speculativeMargin);
                 BoundingBoxHelpers.GetBoundsExpansion(velocities.Linear, dtWide, angularBoundsExpansion, out var minExpansion, out var maxExpansion);
                 minExpansion = Vector3Wide.Max(-maximumBoundsExpansion, minExpansion);
@@ -242,9 +242,9 @@ namespace BepuPhysics
                 //we're just going to use a simplistic upper bound for angular expansion. This simplifies the mesh bounding box calculation quite a bit (no dot products).
                 var absMin = Vector3.Abs(min);
                 var absMax = Vector3.Abs(max);
-                var maximumRadius = Vector3.Max(absMin, absMax).Length();
+                var maximumRadius = Vector3.MaxNative(absMin, absMax).Length();
 
-                var minimumComponents = Vector3.Min(absMin, absMax);
+                var minimumComponents = Vector3.MinNative(absMin, absMax);
                 var minimumRadius = MathHelper.Min(minimumComponents.X, MathHelper.Min(minimumComponents.Y, minimumComponents.Z));
                 var maximumAngularExpansion = maximumRadius - minimumRadius;
 
@@ -258,8 +258,8 @@ namespace BepuPhysics
                 var maximumAllowedExpansion = collidable.Continuity.AllowExpansionBeyondSpeculativeMargin ? float.MaxValue : speculativeMargin;
                 BoundingBoxHelpers.GetBoundsExpansion(motionState.Velocity.Linear, dt, angularBoundsExpansion, out var minExpansion, out var maxExpansion);
                 var broadcastMaximumBoundsExpansion = new Vector3(maximumAllowedExpansion);
-                minExpansion = Vector3.Max(-broadcastMaximumBoundsExpansion, minExpansion);
-                maxExpansion = Vector3.Min(broadcastMaximumBoundsExpansion, maxExpansion);
+                minExpansion = Vector3.MaxNative(-broadcastMaximumBoundsExpansion, minExpansion);
+                maxExpansion = Vector3.MinNative(broadcastMaximumBoundsExpansion, maxExpansion);
 
                 broadPhase.GetActiveBoundsPointers(collidable.BroadPhaseIndex, out var minPointer, out var maxPointer);
                 *minPointer = motionState.Pose.Position + (min + minExpansion);

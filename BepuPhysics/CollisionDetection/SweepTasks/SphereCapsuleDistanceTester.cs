@@ -12,7 +12,7 @@ namespace BepuPhysics.CollisionDetection.SweepTasks
             //The contact for a sphere-capsule pair is based on the closest point of the sphere center to the capsule internal line segment.
             QuaternionWide.TransformUnitXY(orientationB, out var x, out var y);
             Vector3Wide.Dot(y, offsetB, out var t);
-            t = Vector.Min(b.HalfLength, Vector.Max(-b.HalfLength, -t));
+            t = Vector.MinNative(b.HalfLength, Vector.MaxNative(-b.HalfLength, -t));
             Vector3Wide.Scale(y, t, out var capsuleLocalClosestPointOnLineSegment);
 
             Vector3Wide.Add(offsetB, capsuleLocalClosestPointOnLineSegment, out var sphereToInternalSegment);

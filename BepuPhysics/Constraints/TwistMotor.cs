@@ -114,7 +114,7 @@ namespace BepuPhysics.Constraints
             //csi = projection.BiasImpulse - accumulatedImpulse * projection.SoftnessImpulseScale - (csiaLinear + csiaAngular + csibLinear + csibAngular);
             var csi = biasImpulse - accumulatedImpulses * softnessImpulseScale - csiVelocityComponent;
             var previousAccumulatedImpulse = accumulatedImpulses;
-            accumulatedImpulses = Vector.Max(Vector.Min(accumulatedImpulses + csi, maximumImpulse), -maximumImpulse);
+            accumulatedImpulses = Vector.MaxNative(Vector.MinNative(accumulatedImpulses + csi, maximumImpulse), -maximumImpulse);
             csi = accumulatedImpulses - previousAccumulatedImpulse;
 
             TwistServoFunctions.ApplyImpulse(ref wsvA.Angular, ref wsvB.Angular, impulseToVelocityA, negatedImpulseToVelocityB, csi);

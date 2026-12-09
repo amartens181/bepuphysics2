@@ -16,8 +16,8 @@ namespace BepuPhysics.CollisionDetection.CollisionTasks
             Vector3Wide.Dot(normal, a, out var dA);
             Vector3Wide.Dot(normal, b, out var dB);
             Vector3Wide.Dot(normal, c, out var dC);
-            min = Vector.Min(dA, Vector.Min(dB, dC));
-            max = Vector.Max(dA, Vector.Max(dB, dC));
+            min = Vector.MinNative(dA, Vector.MinNative(dB, dC));
+            max = Vector.MaxNative(dA, Vector.MaxNative(dB, dC));
         }
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         static void GetDepthForNormal(in Vector3Wide aA, in Vector3Wide bA, in Vector3Wide cA, in Vector3Wide aB, in Vector3Wide bB, in Vector3Wide cB,
@@ -25,7 +25,7 @@ namespace BepuPhysics.CollisionDetection.CollisionTasks
         {
             GetIntervalForNormal(aA, bA, cA, normal, out var minA, out var maxA);
             GetIntervalForNormal(aB, bB, cB, normal, out var minB, out var maxB);
-            depth = Vector.Min(maxA - minB, maxB - minA);
+            depth = Vector.MinNative(maxA - minB, maxB - minA);
         }
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         static void TestEdgeEdge(
@@ -58,9 +58,9 @@ namespace BepuPhysics.CollisionDetection.CollisionTasks
             Vector3Wide.Dot(av, opposingAB, out var avDotAB);
             Vector3Wide.Dot(bv, opposingBC, out var bvDotBC);
             Vector3Wide.Dot(cv, opposingCA, out var cvDotCA);
-            var tAB = Vector.Max(Vector<float>.Zero, Vector.Min(Vector<float>.One, avDotAB * inverseLengthSquaredAB));
-            var tBC = Vector.Max(Vector<float>.Zero, Vector.Min(Vector<float>.One, bvDotBC * inverseLengthSquaredBC));
-            var tCA = Vector.Max(Vector<float>.Zero, Vector.Min(Vector<float>.One, cvDotCA * inverseLengthSquaredCA));
+            var tAB = Vector.MaxNative(Vector<float>.Zero, Vector.MinNative(Vector<float>.One, avDotAB * inverseLengthSquaredAB));
+            var tBC = Vector.MaxNative(Vector<float>.Zero, Vector.MinNative(Vector<float>.One, bvDotBC * inverseLengthSquaredBC));
+            var tCA = Vector.MaxNative(Vector<float>.Zero, Vector.MinNative(Vector<float>.One, cvDotCA * inverseLengthSquaredCA));
             Vector3Wide vToAB, vToBC, vToCA;
             vToAB.X = opposingA.X + opposingAB.X * tAB - vertex.X;
             vToAB.Y = opposingA.Y + opposingAB.Y * tAB - vertex.Y;
@@ -75,12 +75,12 @@ namespace BepuPhysics.CollisionDetection.CollisionTasks
             Vector3Wide.LengthSquared(vToBC, out var bcDistanceSquared);
             Vector3Wide.LengthSquared(vToCA, out var caDistanceSquared);
 
-            var distanceSquaredCandidate = Vector.Min(abDistanceSquared, Vector.Min(bcDistanceSquared, caDistanceSquared));
+            var distanceSquaredCandidate = Vector.MinNative(abDistanceSquared, Vector.MinNative(bcDistanceSquared, caDistanceSquared));
             Vector3Wide.ConditionalSelect(Vector.Equals(distanceSquaredCandidate, abDistanceSquared), vToAB, vToCA, out var offsetCandidate);
             Vector3Wide.ConditionalSelect(Vector.Equals(distanceSquaredCandidate, bcDistanceSquared), vToBC, offsetCandidate, out offsetCandidate);
 
             var useCandidate = Vector.LessThan(distanceSquaredCandidate, distanceSquared);
-            distanceSquared = Vector.Min(distanceSquaredCandidate, distanceSquared);
+            distanceSquared = Vector.MinNative(distanceSquaredCandidate, distanceSquared);
             Vector3Wide.ConditionalSelect(useCandidate, offsetCandidate, offset, out offset);
         }
 
@@ -91,7 +91,7 @@ namespace BepuPhysics.CollisionDetection.CollisionTasks
         {
             var useCandidate = Vector.LessThan(depthCandidate, depth);
             Vector3Wide.ConditionalSelect(useCandidate, normalCandidate, normal, out normal);
-            depth = Vector.Min(depth, depthCandidate);
+            depth = Vector.MinNative(depth, depthCandidate);
         }
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         static void Select(
@@ -102,7 +102,7 @@ namespace BepuPhysics.CollisionDetection.CollisionTasks
             normal.X = Vector.ConditionalSelect(useCandidate, nxCandidate, normal.X);
             normal.Y = Vector.ConditionalSelect(useCandidate, nyCandidate, normal.Y);
             normal.Z = Vector.ConditionalSelect(useCandidate, nzCandidate, normal.Z);
-            depth = Vector.Min(depth, depthCandidate);
+            depth = Vector.MinNative(depth, depthCandidate);
         }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -195,8 +195,8 @@ namespace BepuPhysics.CollisionDetection.CollisionTasks
             var exitAB = Vector.ConditionalSelect(abIntersected, tAB, minValue);
             var exitBC = Vector.ConditionalSelect(bcIntersected, tBC, minValue);
             var exitCA = Vector.ConditionalSelect(caIntersected, tCA, minValue);
-            var entry = Vector.Min(entryAB, Vector.Min(entryBC, entryCA));
-            var exit = Vector.Max(exitAB, Vector.Max(exitBC, exitCA));
+            var entry = Vector.MinNative(entryAB, Vector.MinNative(entryBC, entryCA));
+            var exit = Vector.MaxNative(exitAB, Vector.MaxNative(exitBC, exitCA));
             var useABAsEntry = Vector.Equals(entry, tAB);
             var useBCAsEntry = Vector.Equals(entry, tBC);
             //var useCAAsEntry = Vector.Equals(entry, tCA);
@@ -207,8 +207,8 @@ namespace BepuPhysics.CollisionDetection.CollisionTasks
             var depthContributionAAtExit = Vector.ConditionalSelect(useABAsExit, depthContributionABOnA, Vector.ConditionalSelect(useBCAsExit, depthContributionBCOnA, depthContributionCAOnA));
             //If an edge fails to generate any interval, then it's not intersecting the triangle bounds and should not generate contacts.
             allowContacts = Vector.AndNot(allowContacts, Vector.BitwiseOr(Vector.Equals(entry, minValue), Vector.Equals(exit, maxValue)));
-            entry = Vector.Max(Vector<float>.Zero, entry);
-            exit = Vector.Min(Vector<float>.One, exit);
+            entry = Vector.MaxNative(Vector<float>.Zero, entry);
+            exit = Vector.MinNative(Vector<float>.One, exit);
 
             Vector3Wide.Dot(edgeStartB, localNormal, out var edgeStartBDotNormal);
             Vector3Wide.Dot(edgeOffsetB, localNormal, out var edgeOffsetBDotNormal);
@@ -483,7 +483,7 @@ namespace BepuPhysics.CollisionDetection.CollisionTasks
             }
 
             //Create a scale-sensitive epsilon for comparisons based on the size of the involved shapes. This helps avoid varying behavior based on how large involved objects are.
-            var epsilonScale = Vector.Min(epsilonScaleA, epsilonScaleB);
+            var epsilonScale = Vector.MinNative(epsilonScaleA, epsilonScaleB);
             var edgeEpsilon = new Vector<float>(1e-5f) * epsilonScale;
             ManifoldCandidateHelper.ReduceWithoutComputingDepths(ref candidates, candidateCount, 6, epsilonScale, minimumDepth, pairCount,
                 out var contact0, out var contact1, out var contact2, out var contact3,

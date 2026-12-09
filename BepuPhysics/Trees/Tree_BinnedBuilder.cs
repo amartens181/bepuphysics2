@@ -267,8 +267,8 @@ partial struct Tree
             ref var previousScanBounds = ref binBoundingBoxesScan[previousIndex];
             ref var scanBounds = ref binBoundingBoxesScan[i];
             ref var bounds = ref boundingBoxes[i];
-            scanBounds.Min = Vector4.Min(bounds.Min, previousScanBounds.Min);
-            scanBounds.Max = Vector4.Max(bounds.Max, previousScanBounds.Max);
+            scanBounds.Min = Vector4.MinNative(bounds.Min, previousScanBounds.Min);
+            scanBounds.Max = Vector4.MaxNative(bounds.Max, previousScanBounds.Max);
             totalLeafCount += subtrees[i].LeafCount;
         }
 
@@ -294,8 +294,8 @@ partial struct Tree
                 bestLeafCountB = accumulatedLeafCountB;
             }
             ref var bounds = ref boundingBoxes[previousIndex];
-            accumulatedBoundingBoxB.Min = Vector4.Min(bounds.Min, accumulatedBoundingBoxB.Min);
-            accumulatedBoundingBoxB.Max = Vector4.Max(bounds.Max, accumulatedBoundingBoxB.Max);
+            accumulatedBoundingBoxB.Min = Vector4.MinNative(bounds.Min, accumulatedBoundingBoxB.Min);
+            accumulatedBoundingBoxB.Max = Vector4.MaxNative(bounds.Max, accumulatedBoundingBoxB.Max);
             accumulatedLeafCountB += subtrees[previousIndex].LeafCount;
         }
         if (bestLeafCountB == 0 || bestLeafCountB == totalLeafCount || bestSAH == float.MaxValue || float.IsNaN(bestSAH) || float.IsInfinity(bestSAH))
@@ -323,8 +323,8 @@ partial struct Tree
             {
                 ref var bounds = ref aBounds[i];
                 var centroid = bounds.Min + bounds.Max;
-                centroidBoundsA.Min = Vector4.Min(centroidBoundsA.Min, centroid);
-                centroidBoundsA.Max = Vector4.Max(centroidBoundsA.Max, centroid);
+                centroidBoundsA.Min = Vector4.MinNative(centroidBoundsA.Min, centroid);
+                centroidBoundsA.Max = Vector4.MaxNative(centroidBoundsA.Max, centroid);
             }
             MicroSweepForBinnedBuilder(centroidBoundsA.Min, centroidBoundsA.Max, ref leaves, subtrees.Slice(subtreeCountA), nodes.Slice(1, subtreeCountA - 1), metanodes.Allocated ? metanodes.Slice(1, subtreeCountA - 1) : metanodes, aIndex, nodeIndex, 0, context, workerIndex);
         }
@@ -339,8 +339,8 @@ partial struct Tree
             {
                 ref var bounds = ref bBounds[i];
                 var centroid = bounds.Min + bounds.Max;
-                centroidBoundsB.Min = Vector4.Min(centroidBoundsB.Min, centroid);
-                centroidBoundsB.Max = Vector4.Max(centroidBoundsB.Max, centroid);
+                centroidBoundsB.Min = Vector4.MinNative(centroidBoundsB.Min, centroid);
+                centroidBoundsB.Max = Vector4.MaxNative(centroidBoundsB.Max, centroid);
             }
             MicroSweepForBinnedBuilder(centroidBoundsB.Min, centroidBoundsB.Max, ref leaves, subtrees.Slice(subtreeCountA, subtreeCountB), nodes.Slice(subtreeCountA, subtreeCountB - 1), metanodes.Allocated ? metanodes.Slice(subtreeCountA, subtreeCountB - 1) : metanodes, bIndex, nodeIndex, 1, context, workerIndex);
         }
@@ -497,8 +497,8 @@ partial struct Tree
             ref var box = ref bounds[i];
             //Note that centroids never bother scaling by 0.5. It's fine as long as we're consistent.
             var centroid = box.Min + box.Max;
-            centroidBounds.Min = Vector4.Min(centroidBounds.Min, centroid);
-            centroidBounds.Max = Vector4.Max(centroidBounds.Max, centroid);
+            centroidBounds.Min = Vector4.MinNative(centroidBounds.Min, centroid);
+            centroidBounds.Max = Vector4.MaxNative(centroidBounds.Max, centroid);
         }
         return centroidBounds;
     }
@@ -576,8 +576,8 @@ partial struct Tree
         else
         {
             ref var workerBounds = ref context.PrepassWorkers[workerIndex];
-            workerBounds.Min = Vector4.Min(workerBounds.Min, centroidBounds.Min);
-            workerBounds.Max = Vector4.Max(workerBounds.Max, centroidBounds.Max);
+            workerBounds.Min = Vector4.MinNative(workerBounds.Min, centroidBounds.Min);
+            workerBounds.Max = Vector4.MaxNative(workerBounds.Max, centroidBounds.Max);
         }
     }
 
@@ -614,8 +614,8 @@ partial struct Tree
         for (int i = 1; i < activeWorkerCount; ++i)
         {
             ref var workerBounds = ref taskContext.PrepassWorkers[i];
-            centroidBounds.Min = Vector4.Min(workerBounds.Min, centroidBounds.Min);
-            centroidBounds.Max = Vector4.Max(workerBounds.Max, centroidBounds.Max);
+            centroidBounds.Min = Vector4.MinNative(workerBounds.Min, centroidBounds.Min);
+            centroidBounds.Max = Vector4.MaxNative(workerBounds.Max, centroidBounds.Max);
         }
         taskContext.Dispose(workerPool);
         return centroidBounds;
@@ -720,14 +720,14 @@ partial struct Tree
             if (typeof(TShouldWriteBinIndices) == typeof(DoWriteBinIndices))
                 binIndices[i] = (byte)binIndex;
             ref var binBounds = ref binBoundingBoxes[binIndex];
-            binBounds.Min = Vector4.Min(binBounds.Min, box.Min);
-            binBounds.Max = Vector4.Max(binBounds.Max, box.Max);
+            binBounds.Min = Vector4.MinNative(binBounds.Min, box.Min);
+            binBounds.Max = Vector4.MaxNative(binBounds.Max, box.Max);
             //The binning phase also keeps track of *centroid* bounding boxes so that we don't have to do a dedicated centroid prepass for each node.
             //(A centroid prepass would require touching every single subtree again, and, for large trees, that's a lot of uncached (or distant) memory accesses.)
             var centroid = box.Min + box.Max;
             ref var binCentroidBounds = ref binCentroidBoundingBoxes[binIndex];
-            binCentroidBounds.Min = Vector4.Min(binCentroidBounds.Min, centroid);
-            binCentroidBounds.Max = Vector4.Max(binCentroidBounds.Max, centroid);
+            binCentroidBounds.Min = Vector4.MinNative(binCentroidBounds.Min, centroid);
+            binCentroidBounds.Max = Vector4.MaxNative(binCentroidBounds.Max, centroid);
             binLeafCounts[binIndex] += subtree.LeafCount;
         }
     }
@@ -816,12 +816,12 @@ partial struct Tree
                 {
                     ref var b0 = ref worker.BinBoundingBoxes[binIndex];
                     ref var bi = ref cache.BinBoundingBoxes[binIndex];
-                    b0.Min = Vector4.Min(b0.Min, bi.Min);
-                    b0.Max = Vector4.Max(b0.Max, bi.Max);
+                    b0.Min = Vector4.MinNative(b0.Min, bi.Min);
+                    b0.Max = Vector4.MaxNative(b0.Max, bi.Max);
                     ref var bc0 = ref worker.BinCentroidBoundingBoxes[binIndex];
                     ref var bci = ref cache.BinCentroidBoundingBoxes[binIndex];
-                    bc0.Min = Vector4.Min(bc0.Min, bci.Min);
-                    bc0.Max = Vector4.Max(bc0.Max, bci.Max);
+                    bc0.Min = Vector4.MinNative(bc0.Min, bci.Min);
+                    bc0.Max = Vector4.MaxNative(bc0.Max, bci.Max);
                     worker.BinLeafCounts[binIndex] += cache.BinLeafCounts[binIndex];
                 }
             }
@@ -990,15 +990,15 @@ partial struct Tree
         for (int i = 0; i < subtreeCountA; ++i)
         {
             ref var bounds = ref boundingBoxes[i];
-            boundsA.Min = Vector4.Min(bounds.Min, boundsA.Min);
-            boundsA.Max = Vector4.Max(bounds.Max, boundsA.Max);
+            boundsA.Min = Vector4.MinNative(bounds.Min, boundsA.Min);
+            boundsA.Max = Vector4.MaxNative(bounds.Max, boundsA.Max);
             leafCountA += subtrees[i].LeafCount;
         }
         for (int i = subtreeCountA; i < subtrees.Length; ++i)
         {
             ref var bounds = ref boundingBoxes[i];
-            boundsB.Min = Vector4.Min(bounds.Min, boundsB.Min);
-            boundsB.Max = Vector4.Max(bounds.Max, boundsB.Max);
+            boundsB.Min = Vector4.MinNative(bounds.Min, boundsB.Min);
+            boundsB.Max = Vector4.MaxNative(bounds.Max, boundsB.Max);
             leafCountB += subtrees[i].LeafCount;
         }
         Debug.Assert(parentNodeIndex < 0 || Unsafe.Add(ref context->Nodes[parentNodeIndex].A, childIndexInParent).LeafCount == leafCountA + leafCountB);
@@ -1152,13 +1152,13 @@ partial struct Tree
             ref var bounds = ref binBoundingBoxes[i];
             ref var scanBounds = ref binBoundingBoxesScan[i];
             ref var previousScanBounds = ref binBoundingBoxesScan[previousIndex];
-            scanBounds.Min = Vector4.Min(bounds.Min, previousScanBounds.Min);
-            scanBounds.Max = Vector4.Max(bounds.Max, previousScanBounds.Max);
+            scanBounds.Min = Vector4.MinNative(bounds.Min, previousScanBounds.Min);
+            scanBounds.Max = Vector4.MaxNative(bounds.Max, previousScanBounds.Max);
             ref var binCentroidBoundingBox = ref binCentroidBoundingBoxes[i];
             ref var binCentroidBoundingBoxScan = ref binCentroidBoundingBoxesScan[i];
             ref var previousCentroidBoundingBoxScan = ref binCentroidBoundingBoxesScan[previousIndex];
-            binCentroidBoundingBoxScan.Min = Vector4.Min(binCentroidBoundingBox.Min, previousCentroidBoundingBoxScan.Min);
-            binCentroidBoundingBoxScan.Max = Vector4.Max(binCentroidBoundingBox.Max, previousCentroidBoundingBoxScan.Max);
+            binCentroidBoundingBoxScan.Min = Vector4.MinNative(binCentroidBoundingBox.Min, previousCentroidBoundingBoxScan.Min);
+            binCentroidBoundingBoxScan.Max = Vector4.MaxNative(binCentroidBoundingBox.Max, previousCentroidBoundingBoxScan.Max);
             totalLeafCount += binLeafCounts[i];
         }
         var leftBoundsX = binBoundingBoxes[0];
@@ -1190,11 +1190,11 @@ partial struct Tree
                 bestCentroidBoundingBoxB = accumulatedCentroidBoundingBoxB;
             }
             ref var bounds = ref binBoundingBoxes[previousIndex];
-            accumulatedBoundingBoxB.Min = Vector4.Min(bounds.Min, accumulatedBoundingBoxB.Min);
-            accumulatedBoundingBoxB.Max = Vector4.Max(bounds.Max, accumulatedBoundingBoxB.Max);
+            accumulatedBoundingBoxB.Min = Vector4.MinNative(bounds.Min, accumulatedBoundingBoxB.Min);
+            accumulatedBoundingBoxB.Max = Vector4.MaxNative(bounds.Max, accumulatedBoundingBoxB.Max);
             ref var centroidBoundsForBin = ref binCentroidBoundingBoxes[previousIndex];
-            accumulatedCentroidBoundingBoxB.Min = Vector4.Min(centroidBoundsForBin.Min, accumulatedCentroidBoundingBoxB.Min);
-            accumulatedCentroidBoundingBoxB.Max = Vector4.Max(centroidBoundsForBin.Max, accumulatedCentroidBoundingBoxB.Max);
+            accumulatedCentroidBoundingBoxB.Min = Vector4.MinNative(centroidBoundsForBin.Min, accumulatedCentroidBoundingBoxB.Min);
+            accumulatedCentroidBoundingBoxB.Max = Vector4.MaxNative(centroidBoundsForBin.Max, accumulatedCentroidBoundingBoxB.Max);
             accumulatedLeafCountB += binLeafCounts[previousIndex];
         }
         if (bestLeafCountB == 0 || bestLeafCountB == totalLeafCount || bestSAH == float.MaxValue || float.IsNaN(bestSAH) || float.IsInfinity(bestSAH))

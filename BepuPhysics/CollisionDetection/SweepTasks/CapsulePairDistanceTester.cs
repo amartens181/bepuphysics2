@@ -19,7 +19,7 @@ namespace BepuPhysics.CollisionDetection.SweepTasks
             Vector3Wide.Dot(db, offsetB, out var dbOffsetB);
             Vector3Wide.Dot(da, db, out var dadb);
             //Note potential division by zero when the axes are parallel. Arbitrarily clamp; near zero values will instead produce extreme values which get clamped to reasonable results.
-            var ta = (daOffsetB - dbOffsetB * dadb) / Vector.Max(new Vector<float>(1e-15f), Vector<float>.One - dadb * dadb);
+            var ta = (daOffsetB - dbOffsetB * dadb) / Vector.MaxNative(new Vector<float>(1e-15f), Vector<float>.One - dadb * dadb);
             //tb = ta * (da * db) - db * (b - a)
             var tb = ta * dadb - dbOffsetB;
 
@@ -31,12 +31,12 @@ namespace BepuPhysics.CollisionDetection.SweepTasks
             var absdadb = Vector.Abs(dadb);
             var bOntoAOffset = b.HalfLength * absdadb;
             var aOntoBOffset = a.HalfLength * absdadb;
-            var aMin = Vector.Max(-a.HalfLength, Vector.Min(a.HalfLength, daOffsetB - bOntoAOffset));
-            var aMax = Vector.Min(a.HalfLength, Vector.Max(-a.HalfLength, daOffsetB + bOntoAOffset));
-            var bMin = Vector.Max(-b.HalfLength, Vector.Min(b.HalfLength, -aOntoBOffset - dbOffsetB));
-            var bMax = Vector.Min(b.HalfLength, Vector.Max(-b.HalfLength, aOntoBOffset - dbOffsetB));
-            ta = Vector.Min(Vector.Max(ta, aMin), aMax);
-            tb = Vector.Min(Vector.Max(tb, bMin), bMax);
+            var aMin = Vector.MaxNative(-a.HalfLength, Vector.MinNative(a.HalfLength, daOffsetB - bOntoAOffset));
+            var aMax = Vector.MinNative(a.HalfLength, Vector.MaxNative(-a.HalfLength, daOffsetB + bOntoAOffset));
+            var bMin = Vector.MaxNative(-b.HalfLength, Vector.MinNative(b.HalfLength, -aOntoBOffset - dbOffsetB));
+            var bMax = Vector.MinNative(b.HalfLength, Vector.MaxNative(-b.HalfLength, aOntoBOffset - dbOffsetB));
+            ta = Vector.MinNative(Vector.MaxNative(ta, aMin), aMax);
+            tb = Vector.MinNative(Vector.MaxNative(tb, bMin), bMax);
 
             Vector3Wide.Scale(da, ta, out closestA);
             Vector3Wide.Scale(db, tb, out var closestB);

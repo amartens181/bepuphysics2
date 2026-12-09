@@ -57,7 +57,7 @@ namespace BepuPhysics.Constraints.Contact
             //The maximum force of friction depends upon the normal impulse. The maximum is supplied per iteration.
             Vector2Wide.Length(accumulatedImpulse, out var accumulatedMagnitude);
             //Note division by zero guard.
-            var scale = Vector.Min(Vector<float>.One, maximumImpulse / Vector.Max(new Vector<float>(1e-16f), accumulatedMagnitude));
+            var scale = Vector.MinNative(Vector<float>.One, maximumImpulse / Vector.MaxNative(new Vector<float>(1e-16f), accumulatedMagnitude));
             Vector2Wide.Scale(accumulatedImpulse, scale, out accumulatedImpulse);
 
             Vector2Wide.Subtract(accumulatedImpulse, previousAccumulated, out correctiveCSI);

@@ -96,8 +96,8 @@ namespace BepuPhysics.Collidables
             for (int i = 0; i < Points.Length; ++i)
             {
                 Vector3Wide.LengthSquared(Points[i], out var candidate);
-                maximumRadiusSquaredWide = Vector.Max(candidate, maximumRadiusSquaredWide);
-                minimumRadiusSquaredWide = Vector.Min(candidate, minimumRadiusSquaredWide);
+                maximumRadiusSquaredWide = Vector.MaxNative(candidate, maximumRadiusSquaredWide);
+                minimumRadiusSquaredWide = Vector.MinNative(candidate, minimumRadiusSquaredWide);
             }
             var minimumRadiusWide = Vector.SquareRoot(minimumRadiusSquaredWide);
             var maximumRadiusWide = Vector.SquareRoot(maximumRadiusSquaredWide);
@@ -133,8 +133,8 @@ namespace BepuPhysics.Collidables
                 //TODO: Check codegen. Bounds checks elided?
                 var minCandidate = new Vector3(minWide.X[i], minWide.Y[i], minWide.Z[i]);
                 var maxCandidate = new Vector3(maxWide.X[i], maxWide.Y[i], maxWide.Z[i]);
-                min = Vector3.Min(minCandidate, min);
-                max = Vector3.Max(maxCandidate, max);
+                min = Vector3.MinNative(minCandidate, min);
+                max = Vector3.MaxNative(maxCandidate, max);
             }
         }
 
@@ -239,7 +239,7 @@ namespace BepuPhysics.Collidables
                 var planeT = numerator / denominator;
                 var exitCandidate = Vector.GreaterThan(denominator, Vector<float>.Zero);
                 var laneExists = Vector.GreaterThan(boundingPlane.Offset, minValue);
-                earliestExitWide = Vector.ConditionalSelect(Vector.BitwiseAnd(laneExists, exitCandidate), Vector.Min(planeT, earliestExitWide), earliestExitWide);
+                earliestExitWide = Vector.ConditionalSelect(Vector.BitwiseAnd(laneExists, exitCandidate), Vector.MinNative(planeT, earliestExitWide), earliestExitWide);
                 var entryCandidate = Vector.BitwiseAnd(Vector.GreaterThan(planeT, latestEntryWide), Vector.AndNot(laneExists, exitCandidate));
                 latestEntryWide = Vector.ConditionalSelect(entryCandidate, planeT, latestEntryWide);
                 latestEntryIndexBundle = Vector.ConditionalSelect(entryCandidate, candidateIndices, latestEntryIndexBundle);
@@ -334,7 +334,7 @@ namespace BepuPhysics.Collidables
                     ref var localPoint = ref hull.Points[j];
                     Matrix3x3Wide.TransformWithoutOverlap(localPoint, orientationMatrix, out var p);
                     Vector3Wide.LengthSquared(localPoint, out var lengthSquared);
-                    maximumRadiusSquaredWide = Vector.Max(lengthSquared, maximumRadiusSquaredWide);
+                    maximumRadiusSquaredWide = Vector.MaxNative(lengthSquared, maximumRadiusSquaredWide);
                     Vector3Wide.Min(minWide, p, out minWide);
                     Vector3Wide.Max(maxWide, p, out maxWide);
                 }
@@ -346,8 +346,8 @@ namespace BepuPhysics.Collidables
                     //TODO: Check codegen. Bounds checks elided?
                     var minCandidate = new Vector3(minWide.X[j], minWide.Y[j], minWide.Z[j]);
                     var maxCandidate = new Vector3(maxWide.X[j], maxWide.Y[j], maxWide.Z[j]);
-                    minNarrow = Vector3.Min(minCandidate, minNarrow);
-                    maxNarrow = Vector3.Max(maxCandidate, maxNarrow);
+                    minNarrow = Vector3.MinNative(minCandidate, minNarrow);
+                    maxNarrow = Vector3.MaxNative(maxCandidate, maxNarrow);
 
                     var maxRadiusCandidate = maximumRadiusSquaredWide[j];
                     if (maxRadiusCandidate > maximumRadiusSquared)

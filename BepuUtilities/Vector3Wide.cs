@@ -224,9 +224,9 @@ namespace BepuUtilities
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static void Min(in Vector<float> s, in Vector3Wide v, out Vector3Wide result)
         {
-            result.X = Vector.Min(s, v.X);
-            result.Y = Vector.Min(s, v.Y);
-            result.Z = Vector.Min(s, v.Z);
+            result.X = Vector.MinNative(s, v.X);
+            result.Y = Vector.MinNative(s, v.Y);
+            result.Z = Vector.MinNative(s, v.Z);
         }
         /// <summary>
         /// Computes the per-component minimum of two vectors.
@@ -237,9 +237,9 @@ namespace BepuUtilities
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static void Min(in Vector3Wide a, in Vector3Wide b, out Vector3Wide result)
         {
-            result.X = Vector.Min(a.X, b.X);
-            result.Y = Vector.Min(a.Y, b.Y);
-            result.Z = Vector.Min(a.Z, b.Z);
+            result.X = Vector.MinNative(a.X, b.X);
+            result.Y = Vector.MinNative(a.Y, b.Y);
+            result.Z = Vector.MinNative(a.Z, b.Z);
         }
 
         /// <summary>
@@ -252,9 +252,9 @@ namespace BepuUtilities
         public static Vector3Wide Min(Vector<float> s, Vector3Wide v)
         {
             Vector3Wide result;
-            result.X = Vector.Min(s, v.X);
-            result.Y = Vector.Min(s, v.Y);
-            result.Z = Vector.Min(s, v.Z);
+            result.X = Vector.MinNative(s, v.X);
+            result.Y = Vector.MinNative(s, v.Y);
+            result.Z = Vector.MinNative(s, v.Z);
             return result;
         }
         /// <summary>
@@ -267,9 +267,9 @@ namespace BepuUtilities
         public static Vector3Wide Min(Vector3Wide a, Vector3Wide b)
         {
             Vector3Wide result;
-            result.X = Vector.Min(a.X, b.X);
-            result.Y = Vector.Min(a.Y, b.Y);
-            result.Z = Vector.Min(a.Z, b.Z);
+            result.X = Vector.MinNative(a.X, b.X);
+            result.Y = Vector.MinNative(a.Y, b.Y);
+            result.Z = Vector.MinNative(a.Z, b.Z);
             return result;
         }
 
@@ -282,9 +282,9 @@ namespace BepuUtilities
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static void Max(in Vector<float> s, in Vector3Wide v, out Vector3Wide result)
         {
-            result.X = Vector.Max(s, v.X);
-            result.Y = Vector.Max(s, v.Y);
-            result.Z = Vector.Max(s, v.Z);
+            result.X = Vector.MaxNative(s, v.X);
+            result.Y = Vector.MaxNative(s, v.Y);
+            result.Z = Vector.MaxNative(s, v.Z);
         }
 
         /// <summary>
@@ -296,9 +296,9 @@ namespace BepuUtilities
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static void Max(in Vector3Wide a, in Vector3Wide b, out Vector3Wide result)
         {
-            result.X = Vector.Max(a.X, b.X);
-            result.Y = Vector.Max(a.Y, b.Y);
-            result.Z = Vector.Max(a.Z, b.Z);
+            result.X = Vector.MaxNative(a.X, b.X);
+            result.Y = Vector.MaxNative(a.Y, b.Y);
+            result.Z = Vector.MaxNative(a.Z, b.Z);
         }
 
         /// <summary>
@@ -311,9 +311,9 @@ namespace BepuUtilities
         public static Vector3Wide Max(Vector<float> s, Vector3Wide v)
         {
             Vector3Wide result;
-            result.X = Vector.Max(s, v.X);
-            result.Y = Vector.Max(s, v.Y);
-            result.Z = Vector.Max(s, v.Z);
+            result.X = Vector.MaxNative(s, v.X);
+            result.Y = Vector.MaxNative(s, v.Y);
+            result.Z = Vector.MaxNative(s, v.Z);
             return result;
         }
         /// <summary>
@@ -326,9 +326,9 @@ namespace BepuUtilities
         public static Vector3Wide Max(Vector3Wide a, Vector3Wide b)
         {
             Vector3Wide result;
-            result.X = Vector.Max(a.X, b.X);
-            result.Y = Vector.Max(a.Y, b.Y);
-            result.Z = Vector.Max(a.Z, b.Z);
+            result.X = Vector.MaxNative(a.X, b.X);
+            result.Y = Vector.MaxNative(a.Y, b.Y);
+            result.Z = Vector.MaxNative(a.Z, b.Z);
             return result;
         }
 

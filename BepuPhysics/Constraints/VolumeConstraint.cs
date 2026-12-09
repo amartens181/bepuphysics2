@@ -118,7 +118,7 @@ namespace BepuPhysics.Constraints
             var jacobianLengthSquared = contributionA + contributionB + contributionC + contributionD;
             //Guard against the collinear degeneracy (all cross products vanish). This is far more extreme than coplanar;
             //for generic coplanar configurations the cross products remain nonzero.
-            jacobianLengthSquared = Vector.Max(new Vector<float>(1e-14f), jacobianLengthSquared);
+            jacobianLengthSquared = Vector.MaxNative(new Vector<float>(1e-14f), jacobianLengthSquared);
             inverseJacobianLength = MathHelper.FastReciprocalSquareRoot(jacobianLengthSquared);
         }
 
@@ -154,7 +154,7 @@ namespace BepuPhysics.Constraints
             //With the unit-length jacobian, the inverse effective mass is sum(fraction_i * invMass_i) — a weighted average of inverse masses, always bounded.
             //Guard against degenerate configurations (e.g. all points collinear) where all jacobian contributions are zero,
             //which would cause a division by zero when computing the effective mass.
-            var inverseEffectiveMass = Vector.Max(new Vector<float>(1e-14f),
+            var inverseEffectiveMass = Vector.MaxNative(new Vector<float>(1e-14f),
                 inverseJacobianLengthSquared * (contributionA * inertiaA.InverseMass + contributionB * inertiaB.InverseMass + contributionC * inertiaC.InverseMass + contributionD * inertiaD.InverseMass));
 
             SpringSettingsWide.ComputeSpringiness(prestep.SpringSettings, dt, out var positionErrorToVelocity, out var effectiveMassCFMScale, out var softnessImpulseScale);

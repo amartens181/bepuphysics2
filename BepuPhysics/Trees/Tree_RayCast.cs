@@ -14,12 +14,12 @@ namespace BepuPhysics.Trees
         {
             var t0 = min * ray->InverseDirection - ray->OriginOverDirection;
             var t1 = max * ray->InverseDirection - ray->OriginOverDirection;
-            var tExit = Vector3.Max(t0, t1);
-            var tEntry = Vector3.Min(t0, t1);
+            var tExit = Vector3.MaxNative(t0, t1);
+            var tEntry = Vector3.MinNative(t0, t1);
             //TODO: Note the use of broadcast and SIMD min/max here. This is much faster than using branches to compute minimum elements, since the branches
             //get mispredicted extremely frequently. Also note 4-wide operations; they're actually faster than using Vector2 or Vector3 due to some unnecessary codegen as of this writing.
-            var earliestExit = Vector4.Min(Vector4.Min(new Vector4(ray->MaximumT), new Vector4(tExit.X)), Vector4.Min(new Vector4(tExit.Y), new Vector4(tExit.Z))).X;
-            t = Vector4.Max(Vector4.Max(new Vector4(tEntry.X), Vector4.Zero), Vector4.Max(new Vector4(tEntry.Y), new Vector4(tEntry.Z))).X;
+            var earliestExit = Vector4.MinNative(Vector4.MinNative(new Vector4(ray->MaximumT), new Vector4(tExit.X)), Vector4.MinNative(new Vector4(tExit.Y), new Vector4(tExit.Z))).X;
+            t = Vector4.MaxNative(Vector4.MaxNative(new Vector4(tEntry.X), Vector4.Zero), Vector4.MaxNative(new Vector4(tEntry.Y), new Vector4(tEntry.Z))).X;
             return t <= earliestExit;
         }
 

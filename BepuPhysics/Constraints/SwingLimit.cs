@@ -151,7 +151,7 @@ namespace BepuPhysics.Constraints
             Vector3Wide.Dot(axisA, axisB, out var axisDot);
             var error = axisDot - prestep.MinimumDot;
             //Note the negation: we want to oppose the separation.
-            var biasVelocity = -Vector.Min(error * new Vector<float>(inverseDt), error * positionErrorToVelocity);
+            var biasVelocity = -Vector.MinNative(error * new Vector<float>(inverseDt), error * positionErrorToVelocity);
 
             //JB = -JA. This is (angularVelocityA * JA + angularVelocityB * JB) * effectiveMass => (angularVelocityA - angularVelocityB) * (JA * effectiveMass)
             Vector3Wide.Subtract(wsvA.Angular, wsvB.Angular, out var difference);

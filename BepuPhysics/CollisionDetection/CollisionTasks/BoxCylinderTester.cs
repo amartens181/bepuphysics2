@@ -18,7 +18,7 @@ namespace BepuPhysics.CollisionDetection.CollisionTasks
             //dot(linePosition + lineDirection * t, linePosition + lineDirection * t) = radius * radius
             //dot(linePosition, linePosition) - radius * radius + t * 2 * dot(linePosition, lineDirection) + t^2 * dot(lineDirection, lineDirection) = 0
             Vector2Wide.Dot(lineDirection, lineDirection, out var a);
-            a = Vector.Max(a, new Vector<float>(2e-38f)); //Guard against division by zero.
+            a = Vector.MaxNative(a, new Vector<float>(2e-38f)); //Guard against division by zero.
             var inverseA = Vector<float>.One / a;
             Vector2Wide.Dot(linePosition, lineDirection, out var b);
             Vector2Wide.Dot(linePosition, linePosition, out var c);
@@ -26,7 +26,7 @@ namespace BepuPhysics.CollisionDetection.CollisionTasks
             c -= radiusSquared;
             var d = b * b - a * c;
             intersected = Vector.GreaterThanOrEqual(d, Vector<float>.Zero);
-            var tOffset = Vector.SquareRoot(Vector.Max(Vector<float>.Zero, d)) * inverseA;
+            var tOffset = Vector.SquareRoot(Vector.MaxNative(Vector<float>.Zero, d)) * inverseA;
             var tBase = -b * inverseA;
             tMin = tBase - tOffset;
             tMax = tBase + tOffset;
@@ -61,7 +61,7 @@ namespace BepuPhysics.CollisionDetection.CollisionTasks
             //Then, if there is sufficient tilt, replace the closest extreme point to the deepest point with the deepest point.
             var interpolationMin = new Vector<float>(0.9999f);
             var inverseInterpolationSpan = new Vector<float>(1f / 0.00005f);
-            var parallelWeight = Vector.Max(Vector<float>.Zero, Vector.Min(Vector<float>.One, (Vector.Abs(cylinderLocalNormal.Y) - interpolationMin) * inverseInterpolationSpan));
+            var parallelWeight = Vector.MaxNative(Vector<float>.Zero, Vector.MinNative(Vector<float>.One, (Vector.Abs(cylinderLocalNormal.Y) - interpolationMin) * inverseInterpolationSpan));
             var deepestWeight = Vector<float>.One - parallelWeight;
             var replaceX = Vector.GreaterThan(Vector.Abs(localClosestOnCylinder.X), Vector.Abs(localClosestOnCylinder.Z));
             var replace0 = Vector.BitwiseAnd(Vector.GreaterThan(localClosestOnCylinder.X, Vector<float>.Zero), replaceX);
@@ -124,7 +124,7 @@ namespace BepuPhysics.CollisionDetection.CollisionTasks
             var inactiveLanes = BundleIndexing.CreateTrailingMaskForCountInBundle(pairCount);
 
             var depthThreshold = -speculativeMargin;
-            var epsilonScale = Vector.Min(Vector.Max(a.HalfWidth, Vector.Max(a.HalfHeight, a.HalfLength)), Vector.Max(b.HalfLength, b.Radius));
+            var epsilonScale = Vector.MinNative(Vector.MaxNative(a.HalfWidth, Vector.MaxNative(a.HalfHeight, a.HalfLength)), Vector.MaxNative(b.HalfLength, b.Radius));
             DepthRefiner.FindMinimumDepth(
                 b, a, localOffsetA, rA, ref cylinderSupportFinder, ref boxSupportFinder, localNormal, inactiveLanes, epsilonScale * new Vector<float>(1e-6f), depthThreshold,
                 out var depth, out localNormal, out var closestOnB, maximumIterations: 25);
@@ -207,14 +207,14 @@ namespace BepuPhysics.CollisionDetection.CollisionTasks
                 IntersectLineCircle(p10, edge1011, b.Radius, out var tMin1011, out var tMax1011, out var intersected1011);
                 IntersectLineCircle(p11, edge1101, b.Radius, out var tMin1101, out var tMax1101, out var intersected1101);
 
-                tMin0010 = Vector.Min(Vector.Max(tMin0010, Vector<float>.Zero), Vector<float>.One);
-                tMax0010 = Vector.Min(Vector.Max(tMax0010, Vector<float>.Zero), Vector<float>.One);
-                tMin1101 = Vector.Min(Vector.Max(tMin1101, Vector<float>.Zero), Vector<float>.One);
-                tMax1101 = Vector.Min(Vector.Max(tMax1101, Vector<float>.Zero), Vector<float>.One);
-                tMin0100 = Vector.Min(Vector.Max(tMin0100, Vector<float>.Zero), Vector<float>.One);
-                tMax0100 = Vector.Min(Vector.Max(tMax0100, Vector<float>.Zero), Vector<float>.One);
-                tMin1011 = Vector.Min(Vector.Max(tMin1011, Vector<float>.Zero), Vector<float>.One);
-                tMax1011 = Vector.Min(Vector.Max(tMax1011, Vector<float>.Zero), Vector<float>.One);
+                tMin0010 = Vector.MinNative(Vector.MaxNative(tMin0010, Vector<float>.Zero), Vector<float>.One);
+                tMax0010 = Vector.MinNative(Vector.MaxNative(tMax0010, Vector<float>.Zero), Vector<float>.One);
+                tMin1101 = Vector.MinNative(Vector.MaxNative(tMin1101, Vector<float>.Zero), Vector<float>.One);
+                tMax1101 = Vector.MinNative(Vector.MaxNative(tMax1101, Vector<float>.Zero), Vector<float>.One);
+                tMin0100 = Vector.MinNative(Vector.MaxNative(tMin0100, Vector<float>.Zero), Vector<float>.One);
+                tMax0100 = Vector.MinNative(Vector.MaxNative(tMax0100, Vector<float>.Zero), Vector<float>.One);
+                tMin1011 = Vector.MinNative(Vector.MaxNative(tMin1011, Vector<float>.Zero), Vector<float>.One);
+                tMax1011 = Vector.MinNative(Vector.MaxNative(tMax1011, Vector<float>.Zero), Vector<float>.One);
 
                 AddCandidateForEdge(p00, edge0010, tMin0010, tMax0010, intersected0010, Vector<int>.Zero, useCap, pairCount, ref candidates, ref candidateCount);
                 AddCandidateForEdge(p01, edge0100, tMin0100, tMax0100, intersected0100, Vector<int>.One, useCap, pairCount, ref candidates, ref candidateCount);
@@ -228,10 +228,10 @@ namespace BepuPhysics.CollisionDetection.CollisionTasks
                 var edge0010Plane1 = p01.X * edge0010.Y - p01.Y * edge0010.X;
                 var edge1011Plane0 = p10.X * edge1011.Y - p10.Y * edge1011.X;
                 var edge1011Plane1 = p00.X * edge1011.Y - p00.Y * edge1011.X;
-                var edge0010PlaneMin = Vector.Min(edge0010Plane0, edge0010Plane1);
-                var edge0010PlaneMax = Vector.Max(edge0010Plane0, edge0010Plane1);
-                var edge1011PlaneMin = Vector.Min(edge1011Plane0, edge1011Plane1);
-                var edge1011PlaneMax = Vector.Max(edge1011Plane0, edge1011Plane1);
+                var edge0010PlaneMin = Vector.MinNative(edge0010Plane0, edge0010Plane1);
+                var edge0010PlaneMax = Vector.MaxNative(edge0010Plane0, edge0010Plane1);
+                var edge1011PlaneMin = Vector.MinNative(edge1011Plane0, edge1011Plane1);
+                var edge1011PlaneMax = Vector.MaxNative(edge1011Plane0, edge1011Plane1);
                 TryAddInteriorPoint(interior0, new Vector<int>(8), edge0010, edge0010PlaneMin, edge0010PlaneMax, edge1011, edge1011PlaneMin, edge1011PlaneMax, useCap, ref candidates, ref candidateCount, pairCount);
                 TryAddInteriorPoint(interior1, new Vector<int>(9), edge0010, edge0010PlaneMin, edge0010PlaneMax, edge1011, edge1011PlaneMin, edge1011PlaneMax, useCap, ref candidates, ref candidateCount, pairCount);
                 TryAddInteriorPoint(interior2, new Vector<int>(10), edge0010, edge0010PlaneMin, edge0010PlaneMax, edge1011, edge1011PlaneMin, edge1011PlaneMax, useCap, ref candidates, ref candidateCount, pairCount);
@@ -338,19 +338,19 @@ namespace BepuPhysics.CollisionDetection.CollisionTasks
                 const float upperThreshold = upperThresholdAngle * upperThresholdAngle;
                 var interpolationMin = new Vector<float>(upperThreshold);
                 var inverseInterpolationSpan = new Vector<float>(1f / (upperThreshold - lowerThreshold));
-                var unrestrictWeightX = Vector.Max(Vector<float>.Zero, Vector.Min(Vector<float>.One, (interpolationMin - edgeNormalX.Y * edgeNormalX.Y * inverseEdgeNormalXLengthSquared) * inverseInterpolationSpan));
-                var unrestrictWeightY = Vector.Max(Vector<float>.Zero, Vector.Min(Vector<float>.One, (interpolationMin - edgeNormalY.Y * edgeNormalY.Y * inverseEdgeNormalYLengthSquared) * inverseInterpolationSpan));
+                var unrestrictWeightX = Vector.MaxNative(Vector<float>.Zero, Vector.MinNative(Vector<float>.One, (interpolationMin - edgeNormalX.Y * edgeNormalX.Y * inverseEdgeNormalXLengthSquared) * inverseInterpolationSpan));
+                var unrestrictWeightY = Vector.MaxNative(Vector<float>.Zero, Vector.MinNative(Vector<float>.One, (interpolationMin - edgeNormalY.Y * edgeNormalY.Y * inverseEdgeNormalYLengthSquared) * inverseInterpolationSpan));
                 var regularWeightX = Vector<float>.One - unrestrictWeightX;
                 var regularWeightY = Vector<float>.One - unrestrictWeightY;
                 var negativeHalfLength = -b.HalfLength;
-                var tXMin = Vector.ConditionalSelect(xInvalid, minValue, unrestrictWeightX * negativeHalfLength + regularWeightX * Vector.Min(tX0, tX1));
-                var tXMax = Vector.ConditionalSelect(xInvalid, maxValue, unrestrictWeightX * b.HalfLength + regularWeightX * Vector.Max(tX0, tX1));
-                var tYMin = Vector.ConditionalSelect(yInvalid, minValue, unrestrictWeightY * negativeHalfLength + regularWeightY * Vector.Min(tY0, tY1));
-                var tYMax = Vector.ConditionalSelect(yInvalid, maxValue, unrestrictWeightY * b.HalfLength + regularWeightY * Vector.Max(tY0, tY1));
+                var tXMin = Vector.ConditionalSelect(xInvalid, minValue, unrestrictWeightX * negativeHalfLength + regularWeightX * Vector.MinNative(tX0, tX1));
+                var tXMax = Vector.ConditionalSelect(xInvalid, maxValue, unrestrictWeightX * b.HalfLength + regularWeightX * Vector.MaxNative(tX0, tX1));
+                var tYMin = Vector.ConditionalSelect(yInvalid, minValue, unrestrictWeightY * negativeHalfLength + regularWeightY * Vector.MinNative(tY0, tY1));
+                var tYMax = Vector.ConditionalSelect(yInvalid, maxValue, unrestrictWeightY * b.HalfLength + regularWeightY * Vector.MaxNative(tY0, tY1));
                 //Shouldn't need to make contact generation conditional here. The closest points are guaranteed to be on these chosen features;
                 //they might just be in the same spot. We do clamp for numerical reasons.
-                var tMax = Vector.Min(Vector.Max(negativeHalfLength, Vector.Min(tXMax, tYMax)), b.HalfLength);
-                var tMin = Vector.Min(Vector.Max(negativeHalfLength, Vector.Max(tXMin, tYMin)), b.HalfLength);
+                var tMax = Vector.MinNative(Vector.MaxNative(negativeHalfLength, Vector.MinNative(tXMax, tYMax)), b.HalfLength);
+                var tMin = Vector.MinNative(Vector.MaxNative(negativeHalfLength, Vector.MaxNative(tXMin, tYMin)), b.HalfLength);
 
                 Vector3Wide localContact0, localContact1;
                 localContact0.X = localContact1.X = closestOnB.X;

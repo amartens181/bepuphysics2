@@ -183,8 +183,8 @@ namespace BepuUtilities
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static void CreateMerged(Vector3 minA, Vector3 maxA, Vector3 minB, Vector3 maxB, out Vector3 min, out Vector3 max)
         {
-            min = Vector3.Min(minA, minB);
-            max = Vector3.Max(maxA, maxB);
+            min = Vector3.MinNative(minA, minB);
+            max = Vector3.MaxNative(maxA, maxB);
         }
 
         /// <summary>
@@ -217,10 +217,10 @@ namespace BepuUtilities
                 Unsafe.SkipInit(out merged);
                 ref var resultMin = ref Unsafe.As<TA, Vector128<float>>(ref merged);
                 ref var resultMax = ref Unsafe.Add(ref Unsafe.As<TA, Vector128<float>>(ref merged), 1);
-                var min = Vector128.Min(
+                var min = Vector128.MinNative(
                     Unsafe.As<TA, Vector128<float>>(ref Unsafe.AsRef(in boundingBoxA)),
                     Unsafe.As<TB, Vector128<float>>(ref Unsafe.AsRef(in boundingBoxB)));
-                var max = Vector128.Max(
+                var max = Vector128.MaxNative(
                     Unsafe.Add(ref Unsafe.As<TA, Vector128<float>>(ref Unsafe.AsRef(in boundingBoxA)), 1),
                     Unsafe.Add(ref Unsafe.As<TB, Vector128<float>>(ref Unsafe.AsRef(in boundingBoxB)), 1));
                 if (Sse41.IsSupported)
@@ -241,8 +241,8 @@ namespace BepuUtilities
                 ref var b = ref Unsafe.As<TB, BoundingBox>(ref Unsafe.AsRef(in boundingBoxB));
                 Unsafe.SkipInit(out merged);
                 ref var result = ref Unsafe.As<TA, BoundingBox>(ref Unsafe.AsRef(in merged));
-                result.Min = Vector3.Min(a.Min, b.Min);
-                result.Max = Vector3.Max(a.Max, b.Max);
+                result.Min = Vector3.MinNative(a.Min, b.Min);
+                result.Max = Vector3.MaxNative(a.Max, b.Max);
             }
         }
         /// <summary>
@@ -263,10 +263,10 @@ namespace BepuUtilities
                 Unsafe.SkipInit(out merged);
                 ref var resultMin = ref Unsafe.As<TA, Vector128<float>>(ref merged);
                 ref var resultMax = ref Unsafe.Add(ref Unsafe.As<TA, Vector128<float>>(ref merged), 1);
-                resultMin = Vector128.Min(
+                resultMin = Vector128.MinNative(
                     Unsafe.As<TA, Vector128<float>>(ref Unsafe.AsRef(in boundingBoxA)),
                     Unsafe.As<TB, Vector128<float>>(ref Unsafe.AsRef(in boundingBoxB)));
-                resultMax = Vector128.Max(
+                resultMax = Vector128.MaxNative(
                     Unsafe.Add(ref Unsafe.As<TA, Vector128<float>>(ref Unsafe.AsRef(in boundingBoxA)), 1),
                     Unsafe.Add(ref Unsafe.As<TB, Vector128<float>>(ref Unsafe.AsRef(in boundingBoxB)), 1));
             }
@@ -276,8 +276,8 @@ namespace BepuUtilities
                 ref var b = ref Unsafe.As<TB, BoundingBox>(ref Unsafe.AsRef(in boundingBoxB));
                 Unsafe.SkipInit(out merged);
                 ref var result = ref Unsafe.As<TA, BoundingBox>(ref Unsafe.AsRef(in merged));
-                result.Min = Vector3.Min(a.Min, b.Min);
-                result.Max = Vector3.Max(a.Max, b.Max);
+                result.Min = Vector3.MinNative(a.Min, b.Min);
+                result.Max = Vector3.MaxNative(a.Max, b.Max);
             }
         }
 
@@ -289,7 +289,7 @@ namespace BepuUtilities
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public bool Intersects(ref BoundingSphere boundingSphere)
         {
-            var offset = boundingSphere.Center - Vector3.Min(Vector3.Max(boundingSphere.Center, Min), Max);
+            var offset = boundingSphere.Center - Vector3.MinNative(Vector3.MaxNative(boundingSphere.Center, Min), Max);
             return Vector3.Dot(offset, offset) <= boundingSphere.Radius * boundingSphere.Radius;
 
         }
@@ -325,8 +325,8 @@ namespace BepuUtilities
             aabb.Max = aabb.Min;
             for (int i = points.Length - 1; i >= 1; i--)
             {
-                aabb.Min = Vector3.Min(points[i], aabb.Min);
-                aabb.Max = Vector3.Max(points[i], aabb.Max);
+                aabb.Min = Vector3.MinNative(points[i], aabb.Min);
+                aabb.Max = Vector3.MaxNative(points[i], aabb.Max);
             }
             return aabb;
         }

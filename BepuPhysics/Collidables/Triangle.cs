@@ -45,8 +45,8 @@ namespace BepuPhysics.Collidables
             Matrix3x3.Transform(A, basis, out var worldA);
             Matrix3x3.Transform(B, basis, out var worldB);
             Matrix3x3.Transform(C, basis, out var worldC);
-            min = Vector3.Min(worldA, Vector3.Min(worldB, worldC));
-            max = Vector3.Max(worldA, Vector3.Max(worldB, worldC));
+            min = Vector3.MinNative(worldA, Vector3.MinNative(worldB, worldC));
+            max = Vector3.MaxNative(worldA, Vector3.MaxNative(worldB, worldC));
         }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -175,7 +175,7 @@ namespace BepuPhysics.Collidables
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static void ComputeTriangleEpsilonScale(in Vector<float> abLengthSquared, in Vector<float> caLengthSquared, out Vector<float> epsilonScale)
         {
-            epsilonScale = Vector.SquareRoot(Vector.Max(abLengthSquared, caLengthSquared));
+            epsilonScale = Vector.SquareRoot(Vector.MaxNative(abLengthSquared, caLengthSquared));
         }
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static void ComputeDegenerateTriangleEpsilon(in Vector<float> abLengthSquared, in Vector<float> caLengthSquared, out Vector<float> epsilonScale, out Vector<float> epsilon)
@@ -206,17 +206,17 @@ namespace BepuPhysics.Collidables
             Matrix3x3Wide.TransformWithoutOverlap(A, basis, out var worldA);
             Matrix3x3Wide.TransformWithoutOverlap(B, basis, out var worldB);
             Matrix3x3Wide.TransformWithoutOverlap(C, basis, out var worldC);
-            min.X = Vector.Min(worldA.X, Vector.Min(worldB.X, worldC.X));
-            min.Y = Vector.Min(worldA.Y, Vector.Min(worldB.Y, worldC.Y));
-            min.Z = Vector.Min(worldA.Z, Vector.Min(worldB.Z, worldC.Z));
-            max.X = Vector.Max(worldA.X, Vector.Max(worldB.X, worldC.X));
-            max.Y = Vector.Max(worldA.Y, Vector.Max(worldB.Y, worldC.Y));
-            max.Z = Vector.Max(worldA.Z, Vector.Max(worldB.Z, worldC.Z));
+            min.X = Vector.MinNative(worldA.X, Vector.MinNative(worldB.X, worldC.X));
+            min.Y = Vector.MinNative(worldA.Y, Vector.MinNative(worldB.Y, worldC.Y));
+            min.Z = Vector.MinNative(worldA.Z, Vector.MinNative(worldB.Z, worldC.Z));
+            max.X = Vector.MaxNative(worldA.X, Vector.MaxNative(worldB.X, worldC.X));
+            max.Y = Vector.MaxNative(worldA.Y, Vector.MaxNative(worldB.Y, worldC.Y));
+            max.Z = Vector.MaxNative(worldA.Z, Vector.MaxNative(worldB.Z, worldC.Z));
 
             Vector3Wide.LengthSquared(A, out var aLengthSquared);
             Vector3Wide.LengthSquared(B, out var bLengthSquared);
             Vector3Wide.LengthSquared(C, out var cLengthSquared);
-            maximumRadius = Vector.SquareRoot(Vector.Max(aLengthSquared, Vector.Max(bLengthSquared, cLengthSquared)));
+            maximumRadius = Vector.SquareRoot(Vector.MaxNative(aLengthSquared, Vector.MaxNative(bLengthSquared, cLengthSquared)));
             maximumAngularExpansion = maximumRadius;
         }
 
@@ -293,7 +293,7 @@ namespace BepuPhysics.Collidables
             Vector3Wide.Dot(shape.A, direction, out var a);
             Vector3Wide.Dot(shape.B, direction, out var b);
             Vector3Wide.Dot(shape.C, direction, out var c);
-            var max = Vector.Max(a, Vector.Max(b, c));
+            var max = Vector.MaxNative(a, Vector.MaxNative(b, c));
             Vector3Wide.ConditionalSelect(Vector.Equals(max, a), shape.A, shape.B, out support);
             Vector3Wide.ConditionalSelect(Vector.Equals(max, c), shape.C, support, out support);
         }

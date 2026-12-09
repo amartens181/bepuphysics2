@@ -125,10 +125,10 @@ namespace BepuUtilities
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static void Min(in Vector4Wide a, in Vector4Wide b, out Vector4Wide result)
         {
-            result.X = Vector.Min(a.X, b.X);
-            result.Y = Vector.Min(a.Y, b.Y);
-            result.Z = Vector.Min(a.Z, b.Z);
-            result.W = Vector.Min(a.W, b.W);
+            result.X = Vector.MinNative(a.X, b.X);
+            result.Y = Vector.MinNative(a.Y, b.Y);
+            result.Z = Vector.MinNative(a.Z, b.Z);
+            result.W = Vector.MinNative(a.W, b.W);
         }
         /// <summary>
         /// Computes the per-component maximum of two vectors.
@@ -139,10 +139,10 @@ namespace BepuUtilities
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static void Max(in Vector4Wide a, in Vector4Wide b, out Vector4Wide result)
         {
-            result.X = Vector.Max(a.X, b.X);
-            result.Y = Vector.Max(a.Y, b.Y);
-            result.Z = Vector.Max(a.Z, b.Z);
-            result.W = Vector.Max(a.W, b.W);
+            result.X = Vector.MaxNative(a.X, b.X);
+            result.Y = Vector.MaxNative(a.Y, b.Y);
+            result.Z = Vector.MaxNative(a.Z, b.Z);
+            result.W = Vector.MaxNative(a.W, b.W);
         }
 
 

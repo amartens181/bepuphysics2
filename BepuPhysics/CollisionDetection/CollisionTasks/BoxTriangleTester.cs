@@ -14,9 +14,9 @@ namespace BepuPhysics.CollisionDetection.CollisionTasks
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         static void GetDepthForInterval(in Vector<float> boxExtreme, in Vector<float> a, in Vector<float> b, in Vector<float> c, out Vector<float> depth)
         {
-            var minB = Vector.Min(a, Vector.Min(b, c));
-            var maxB = Vector.Max(a, Vector.Max(b, c));
-            depth = Vector.Min(boxExtreme - minB, maxB + boxExtreme);
+            var minB = Vector.MinNative(a, Vector.MinNative(b, c));
+            var maxB = Vector.MaxNative(a, Vector.MaxNative(b, c));
+            depth = Vector.MinNative(boxExtreme - minB, maxB + boxExtreme);
         }
         //[MethodImpl(MethodImplOptions.AggressiveInlining)]
         static void TestBoxEdgeAgainstTriangleEdge(
@@ -73,7 +73,7 @@ namespace BepuPhysics.CollisionDetection.CollisionTasks
                 vA.X, vA.Z, vB.X, vB.Z, vC.X, vC.Z,
                 out var depthCandidate, out localNormalCandidate.Y, out localNormalCandidate.X, out localNormalCandidate.Z);
             Vector3Wide.ConditionalSelect(Vector.LessThan(depthCandidate, depth), localNormalCandidate, localNormal, out localNormal);
-            depth = Vector.Min(depth, depthCandidate);
+            depth = Vector.MinNative(depth, depthCandidate);
 
             //A.Z x edgeB
             TestBoxEdgeAgainstTriangleEdge(triangleEdgeOffset.X, triangleEdgeOffset.Y,
@@ -82,7 +82,7 @@ namespace BepuPhysics.CollisionDetection.CollisionTasks
                 vA.X, vA.Y, vB.X, vB.Y, vC.X, vC.Y,
                 out depthCandidate, out localNormalCandidate.Z, out localNormalCandidate.X, out localNormalCandidate.Y);
             Vector3Wide.ConditionalSelect(Vector.LessThan(depthCandidate, depth), localNormalCandidate, localNormal, out localNormal);
-            depth = Vector.Min(depth, depthCandidate);
+            depth = Vector.MinNative(depth, depthCandidate);
 
         }
         //[MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -92,7 +92,7 @@ namespace BepuPhysics.CollisionDetection.CollisionTasks
         {
             var useCandidate = Vector.LessThan(depthCandidate, depth);
             Vector3Wide.ConditionalSelect(useCandidate, normalCandidate, normal, out normal);
-            depth = Vector.Min(depth, depthCandidate);
+            depth = Vector.MinNative(depth, depthCandidate);
         }
         //[MethodImpl(MethodImplOptions.AggressiveInlining)]
         static void Select(
@@ -103,7 +103,7 @@ namespace BepuPhysics.CollisionDetection.CollisionTasks
             normal.X = Vector.ConditionalSelect(useCandidate, nxCandidate, normal.X);
             normal.Y = Vector.ConditionalSelect(useCandidate, nyCandidate, normal.Y);
             normal.Z = Vector.ConditionalSelect(useCandidate, nzCandidate, normal.Z);
-            depth = Vector.Min(depth, depthCandidate);
+            depth = Vector.MinNative(depth, depthCandidate);
         }
 
 
@@ -138,8 +138,8 @@ namespace BepuPhysics.CollisionDetection.CollisionTasks
             //If it's inside, then it's -inf to inf. If it's outside, then there is no overlap and we'll use inf to -inf.
             var largeNegative = new Vector<float>(-float.MaxValue);
             var largePositive = new Vector<float>(float.MaxValue);
-            min = Vector.ConditionalSelect(dontUseFallback, Vector.Min(t0, t1), Vector.ConditionalSelect(edgeStartIsInside, largeNegative, largePositive));
-            max = Vector.ConditionalSelect(dontUseFallback, Vector.Max(t0, t1), Vector.ConditionalSelect(edgeStartIsInside, largePositive, largeNegative));
+            min = Vector.ConditionalSelect(dontUseFallback, Vector.MinNative(t0, t1), Vector.ConditionalSelect(edgeStartIsInside, largeNegative, largePositive));
+            max = Vector.ConditionalSelect(dontUseFallback, Vector.MaxNative(t0, t1), Vector.ConditionalSelect(edgeStartIsInside, largePositive, largeNegative));
         }
 
         //[MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -152,8 +152,8 @@ namespace BepuPhysics.CollisionDetection.CollisionTasks
             Vector3Wide.Subtract(boxVertex11, edgeStart, out var triangleEdgeStartToV11);
             ClipTriangleEdgeAgainstPlanes(edgeDirection, triangleEdgeStartToV00, triangleEdgeStartToV11, edgePlaneNormalX, out var minX, out var maxX);
             ClipTriangleEdgeAgainstPlanes(edgeDirection, triangleEdgeStartToV00, triangleEdgeStartToV11, edgePlaneNormalY, out var minY, out var maxY);
-            var min = Vector.Max(minX, minY);
-            var max = Vector.Min(Vector<float>.One, Vector.Min(maxX, maxY));
+            var min = Vector.MaxNative(minX, minY);
+            var max = Vector.MinNative(Vector<float>.One, Vector.MinNative(maxX, maxY));
             Vector3Wide.Scale(edgeDirection, min, out var minLocation);
             Vector3Wide.Scale(edgeDirection, max, out var maxLocation);
             Vector3Wide.Add(edgeStart, minLocation, out minLocation);
@@ -345,20 +345,20 @@ namespace BepuPhysics.CollisionDetection.CollisionTasks
             //    var negativeHalfWidth = -a.HalfWidth;
             //    var negativeHalfHeight = -a.HalfHeight;
             //    var negativeHalfLength = -a.HalfLength;
-            //    var boxToAX = vA.X - Vector.Min(a.HalfWidth, Vector.Max(negativeHalfWidth, vA.X));
-            //    var boxToAY = vA.Y - Vector.Min(a.HalfHeight, Vector.Max(negativeHalfHeight, vA.Y));
-            //    var boxToAZ = vA.Z - Vector.Min(a.HalfLength, Vector.Max(negativeHalfLength, vA.Z));
-            //    var boxToBX = vB.X - Vector.Min(a.HalfWidth, Vector.Max(negativeHalfWidth, vB.X));
-            //    var boxToBY = vB.Y - Vector.Min(a.HalfHeight, Vector.Max(negativeHalfHeight, vB.Y));
-            //    var boxToBZ = vB.Z - Vector.Min(a.HalfLength, Vector.Max(negativeHalfLength, vB.Z));
-            //    var boxToCX = vC.X - Vector.Min(a.HalfWidth, Vector.Max(negativeHalfWidth, vC.X));
-            //    var boxToCY = vC.Y - Vector.Min(a.HalfHeight, Vector.Max(negativeHalfHeight, vC.Y));
-            //    var boxToCZ = vC.Z - Vector.Min(a.HalfLength, Vector.Max(negativeHalfLength, vC.Z));
+            //    var boxToAX = vA.X - Vector.MinNative(a.HalfWidth, Vector.MaxNative(negativeHalfWidth, vA.X));
+            //    var boxToAY = vA.Y - Vector.MinNative(a.HalfHeight, Vector.MaxNative(negativeHalfHeight, vA.Y));
+            //    var boxToAZ = vA.Z - Vector.MinNative(a.HalfLength, Vector.MaxNative(negativeHalfLength, vA.Z));
+            //    var boxToBX = vB.X - Vector.MinNative(a.HalfWidth, Vector.MaxNative(negativeHalfWidth, vB.X));
+            //    var boxToBY = vB.Y - Vector.MinNative(a.HalfHeight, Vector.MaxNative(negativeHalfHeight, vB.Y));
+            //    var boxToBZ = vB.Z - Vector.MinNative(a.HalfLength, Vector.MaxNative(negativeHalfLength, vB.Z));
+            //    var boxToCX = vC.X - Vector.MinNative(a.HalfWidth, Vector.MaxNative(negativeHalfWidth, vC.X));
+            //    var boxToCY = vC.Y - Vector.MinNative(a.HalfHeight, Vector.MaxNative(negativeHalfHeight, vC.Y));
+            //    var boxToCZ = vC.Z - Vector.MinNative(a.HalfLength, Vector.MaxNative(negativeHalfLength, vC.Z));
 
             //    var distanceSquaredA = boxToAX * boxToAX + boxToAY * boxToAY + boxToAZ * boxToAZ;
             //    var distanceSquaredB = boxToBX * boxToBX + boxToBY * boxToBY + boxToBZ * boxToBZ;
             //    var distanceSquaredC = boxToCX * boxToCX + boxToCY * boxToCY + boxToCZ * boxToCZ;
-            //    var distanceSquared = Vector.Min(distanceSquaredA, Vector.Min(distanceSquaredB, distanceSquaredC));
+            //    var distanceSquared = Vector.MinNative(distanceSquaredA, Vector.MinNative(distanceSquaredB, distanceSquaredC));
             //    var useA = Vector.Equals(distanceSquared, distanceSquaredA);
             //    var useB = Vector.Equals(distanceSquared, distanceSquaredB);
             //    var offsetX = Vector.ConditionalSelect(useA, boxToAX, Vector.ConditionalSelect(useB, boxToBX, boxToCX));
@@ -405,18 +405,18 @@ namespace BepuPhysics.CollisionDetection.CollisionTasks
             //    var abToFaceDot = edgeABDotFaceOffset - abDotA;
             //    var bcToFaceDot = edgeBCDotFaceOffset - bcDotB;
             //    var caToFaceDot = edgeCADotFaceOffset - caDotC;
-            //    var tClosestOnAB00 = Vector.Max(Vector<float>.Zero, Vector.Min(Vector<float>.One, (abToFaceDot - edgeABDotBoxEdgeX - edgeABDotBoxEdgeY) * inverseLengthSquaredAB));
-            //    var tClosestOnAB01 = Vector.Max(Vector<float>.Zero, Vector.Min(Vector<float>.One, (abToFaceDot - edgeABDotBoxEdgeX + edgeABDotBoxEdgeY) * inverseLengthSquaredAB));
-            //    var tClosestOnAB10 = Vector.Max(Vector<float>.Zero, Vector.Min(Vector<float>.One, (abToFaceDot + edgeABDotBoxEdgeX - edgeABDotBoxEdgeY) * inverseLengthSquaredAB));
-            //    var tClosestOnAB11 = Vector.Max(Vector<float>.Zero, Vector.Min(Vector<float>.One, (abToFaceDot + edgeABDotBoxEdgeX + edgeABDotBoxEdgeY) * inverseLengthSquaredAB));
-            //    var tClosestOnBC00 = Vector.Max(Vector<float>.Zero, Vector.Min(Vector<float>.One, (bcToFaceDot - edgeBCDotBoxEdgeX - edgeBCDotBoxEdgeY) * inverseLengthSquaredBC));
-            //    var tClosestOnBC01 = Vector.Max(Vector<float>.Zero, Vector.Min(Vector<float>.One, (bcToFaceDot - edgeBCDotBoxEdgeX + edgeBCDotBoxEdgeY) * inverseLengthSquaredBC));
-            //    var tClosestOnBC10 = Vector.Max(Vector<float>.Zero, Vector.Min(Vector<float>.One, (bcToFaceDot + edgeBCDotBoxEdgeX - edgeBCDotBoxEdgeY) * inverseLengthSquaredBC));
-            //    var tClosestOnBC11 = Vector.Max(Vector<float>.Zero, Vector.Min(Vector<float>.One, (bcToFaceDot + edgeBCDotBoxEdgeX + edgeBCDotBoxEdgeY) * inverseLengthSquaredBC));
-            //    var tClosestOnCA00 = Vector.Max(Vector<float>.Zero, Vector.Min(Vector<float>.One, (caToFaceDot - edgeCADotBoxEdgeX - edgeCADotBoxEdgeY) * inverseLengthSquaredCA));
-            //    var tClosestOnCA01 = Vector.Max(Vector<float>.Zero, Vector.Min(Vector<float>.One, (caToFaceDot - edgeCADotBoxEdgeX + edgeCADotBoxEdgeY) * inverseLengthSquaredCA));
-            //    var tClosestOnCA10 = Vector.Max(Vector<float>.Zero, Vector.Min(Vector<float>.One, (caToFaceDot + edgeCADotBoxEdgeX - edgeCADotBoxEdgeY) * inverseLengthSquaredCA));
-            //    var tClosestOnCA11 = Vector.Max(Vector<float>.Zero, Vector.Min(Vector<float>.One, (caToFaceDot + edgeCADotBoxEdgeX + edgeCADotBoxEdgeY) * inverseLengthSquaredCA));
+            //    var tClosestOnAB00 = Vector.MaxNative(Vector<float>.Zero, Vector.MinNative(Vector<float>.One, (abToFaceDot - edgeABDotBoxEdgeX - edgeABDotBoxEdgeY) * inverseLengthSquaredAB));
+            //    var tClosestOnAB01 = Vector.MaxNative(Vector<float>.Zero, Vector.MinNative(Vector<float>.One, (abToFaceDot - edgeABDotBoxEdgeX + edgeABDotBoxEdgeY) * inverseLengthSquaredAB));
+            //    var tClosestOnAB10 = Vector.MaxNative(Vector<float>.Zero, Vector.MinNative(Vector<float>.One, (abToFaceDot + edgeABDotBoxEdgeX - edgeABDotBoxEdgeY) * inverseLengthSquaredAB));
+            //    var tClosestOnAB11 = Vector.MaxNative(Vector<float>.Zero, Vector.MinNative(Vector<float>.One, (abToFaceDot + edgeABDotBoxEdgeX + edgeABDotBoxEdgeY) * inverseLengthSquaredAB));
+            //    var tClosestOnBC00 = Vector.MaxNative(Vector<float>.Zero, Vector.MinNative(Vector<float>.One, (bcToFaceDot - edgeBCDotBoxEdgeX - edgeBCDotBoxEdgeY) * inverseLengthSquaredBC));
+            //    var tClosestOnBC01 = Vector.MaxNative(Vector<float>.Zero, Vector.MinNative(Vector<float>.One, (bcToFaceDot - edgeBCDotBoxEdgeX + edgeBCDotBoxEdgeY) * inverseLengthSquaredBC));
+            //    var tClosestOnBC10 = Vector.MaxNative(Vector<float>.Zero, Vector.MinNative(Vector<float>.One, (bcToFaceDot + edgeBCDotBoxEdgeX - edgeBCDotBoxEdgeY) * inverseLengthSquaredBC));
+            //    var tClosestOnBC11 = Vector.MaxNative(Vector<float>.Zero, Vector.MinNative(Vector<float>.One, (bcToFaceDot + edgeBCDotBoxEdgeX + edgeBCDotBoxEdgeY) * inverseLengthSquaredBC));
+            //    var tClosestOnCA00 = Vector.MaxNative(Vector<float>.Zero, Vector.MinNative(Vector<float>.One, (caToFaceDot - edgeCADotBoxEdgeX - edgeCADotBoxEdgeY) * inverseLengthSquaredCA));
+            //    var tClosestOnCA01 = Vector.MaxNative(Vector<float>.Zero, Vector.MinNative(Vector<float>.One, (caToFaceDot - edgeCADotBoxEdgeX + edgeCADotBoxEdgeY) * inverseLengthSquaredCA));
+            //    var tClosestOnCA10 = Vector.MaxNative(Vector<float>.Zero, Vector.MinNative(Vector<float>.One, (caToFaceDot + edgeCADotBoxEdgeX - edgeCADotBoxEdgeY) * inverseLengthSquaredCA));
+            //    var tClosestOnCA11 = Vector.MaxNative(Vector<float>.Zero, Vector.MinNative(Vector<float>.One, (caToFaceDot + edgeCADotBoxEdgeX + edgeCADotBoxEdgeY) * inverseLengthSquaredCA));
 
             //    //We now have the t value of every box vertex on each triangle edge.
             //    //Find the closest pair.
@@ -433,23 +433,23 @@ namespace BepuPhysics.CollisionDetection.CollisionTasks
             //    var ab11X = vA.X + ab.X * tClosestOnAB11;
             //    var ab11Y = vA.Y + ab.Y * tClosestOnAB11;
             //    var ab11Z = vA.Z + ab.Z * tClosestOnAB11;
-            //    ab00X = ab00X - Vector.Min(a.HalfWidth, Vector.Max(negativeHalfWidth, ab00X));
-            //    ab00Y = ab00Y - Vector.Min(a.HalfHeight, Vector.Max(negativeHalfHeight, ab00Y));
-            //    ab00Z = ab00Z - Vector.Min(a.HalfLength, Vector.Max(negativeHalfLength, ab00Z));
-            //    ab01X = ab01X - Vector.Min(a.HalfWidth, Vector.Max(negativeHalfWidth, ab01X));
-            //    ab01Y = ab01Y - Vector.Min(a.HalfHeight, Vector.Max(negativeHalfHeight, ab01Y));
-            //    ab01Z = ab01Z - Vector.Min(a.HalfLength, Vector.Max(negativeHalfLength, ab01Z));
-            //    ab10X = ab10X - Vector.Min(a.HalfWidth, Vector.Max(negativeHalfWidth, ab10X));
-            //    ab10Y = ab10Y - Vector.Min(a.HalfHeight, Vector.Max(negativeHalfHeight, ab10Y));
-            //    ab10Z = ab10Z - Vector.Min(a.HalfLength, Vector.Max(negativeHalfLength, ab10Z));
-            //    ab11X = ab11X - Vector.Min(a.HalfWidth, Vector.Max(negativeHalfWidth, ab11X));
-            //    ab11Y = ab11Y - Vector.Min(a.HalfHeight, Vector.Max(negativeHalfHeight, ab11Y));
-            //    ab11Z = ab11Z - Vector.Min(a.HalfLength, Vector.Max(negativeHalfLength, ab11Z));
+            //    ab00X = ab00X - Vector.MinNative(a.HalfWidth, Vector.MaxNative(negativeHalfWidth, ab00X));
+            //    ab00Y = ab00Y - Vector.MinNative(a.HalfHeight, Vector.MaxNative(negativeHalfHeight, ab00Y));
+            //    ab00Z = ab00Z - Vector.MinNative(a.HalfLength, Vector.MaxNative(negativeHalfLength, ab00Z));
+            //    ab01X = ab01X - Vector.MinNative(a.HalfWidth, Vector.MaxNative(negativeHalfWidth, ab01X));
+            //    ab01Y = ab01Y - Vector.MinNative(a.HalfHeight, Vector.MaxNative(negativeHalfHeight, ab01Y));
+            //    ab01Z = ab01Z - Vector.MinNative(a.HalfLength, Vector.MaxNative(negativeHalfLength, ab01Z));
+            //    ab10X = ab10X - Vector.MinNative(a.HalfWidth, Vector.MaxNative(negativeHalfWidth, ab10X));
+            //    ab10Y = ab10Y - Vector.MinNative(a.HalfHeight, Vector.MaxNative(negativeHalfHeight, ab10Y));
+            //    ab10Z = ab10Z - Vector.MinNative(a.HalfLength, Vector.MaxNative(negativeHalfLength, ab10Z));
+            //    ab11X = ab11X - Vector.MinNative(a.HalfWidth, Vector.MaxNative(negativeHalfWidth, ab11X));
+            //    ab11Y = ab11Y - Vector.MinNative(a.HalfHeight, Vector.MaxNative(negativeHalfHeight, ab11Y));
+            //    ab11Z = ab11Z - Vector.MinNative(a.HalfLength, Vector.MaxNative(negativeHalfLength, ab11Z));
             //    var distanceSquaredAB00 = ab00X * ab00X + ab00Y * ab00Y + ab00Z * ab00Z;
             //    var distanceSquaredAB01 = ab01X * ab01X + ab01Y * ab01Y + ab01Z * ab01Z;
             //    var distanceSquaredAB10 = ab10X * ab10X + ab10Y * ab10Y + ab10Z * ab10Z;
             //    var distanceSquaredAB11 = ab11X * ab11X + ab11Y * ab11Y + ab11Z * ab11Z;
-            //    distanceSquared = Vector.Min(distanceSquared, Vector.Min(Vector.Min(distanceSquaredAB00, distanceSquaredAB01), Vector.Min(distanceSquaredAB10, distanceSquaredAB11)));
+            //    distanceSquared = Vector.MinNative(distanceSquared, Vector.MinNative(Vector.MinNative(distanceSquaredAB00, distanceSquaredAB01), Vector.MinNative(distanceSquaredAB10, distanceSquaredAB11)));
             //    var useAB00 = Vector.Equals(distanceSquared, distanceSquaredAB00);
             //    var useAB01 = Vector.Equals(distanceSquared, distanceSquaredAB01);
             //    var useAB10 = Vector.Equals(distanceSquared, distanceSquaredAB10);
@@ -470,23 +470,23 @@ namespace BepuPhysics.CollisionDetection.CollisionTasks
             //    var bc11X = vB.X + bc.X * tClosestOnBC11;
             //    var bc11Y = vB.Y + bc.Y * tClosestOnBC11;
             //    var bc11Z = vB.Z + bc.Z * tClosestOnBC11;
-            //    bc00X = bc00X - Vector.Min(a.HalfWidth, Vector.Max(negativeHalfWidth, bc00X));
-            //    bc00Y = bc00Y - Vector.Min(a.HalfHeight, Vector.Max(negativeHalfHeight, bc00Y));
-            //    bc00Z = bc00Z - Vector.Min(a.HalfLength, Vector.Max(negativeHalfLength, bc00Z));
-            //    bc01X = bc01X - Vector.Min(a.HalfWidth, Vector.Max(negativeHalfWidth, bc01X));
-            //    bc01Y = bc01Y - Vector.Min(a.HalfHeight, Vector.Max(negativeHalfHeight, bc01Y));
-            //    bc01Z = bc01Z - Vector.Min(a.HalfLength, Vector.Max(negativeHalfLength, bc01Z));
-            //    bc10X = bc10X - Vector.Min(a.HalfWidth, Vector.Max(negativeHalfWidth, bc10X));
-            //    bc10Y = bc10Y - Vector.Min(a.HalfHeight, Vector.Max(negativeHalfHeight, bc10Y));
-            //    bc10Z = bc10Z - Vector.Min(a.HalfLength, Vector.Max(negativeHalfLength, bc10Z));
-            //    bc11X = bc11X - Vector.Min(a.HalfWidth, Vector.Max(negativeHalfWidth, bc11X));
-            //    bc11Y = bc11Y - Vector.Min(a.HalfHeight, Vector.Max(negativeHalfHeight, bc11Y));
-            //    bc11Z = bc11Z - Vector.Min(a.HalfLength, Vector.Max(negativeHalfLength, bc11Z));
+            //    bc00X = bc00X - Vector.MinNative(a.HalfWidth, Vector.MaxNative(negativeHalfWidth, bc00X));
+            //    bc00Y = bc00Y - Vector.MinNative(a.HalfHeight, Vector.MaxNative(negativeHalfHeight, bc00Y));
+            //    bc00Z = bc00Z - Vector.MinNative(a.HalfLength, Vector.MaxNative(negativeHalfLength, bc00Z));
+            //    bc01X = bc01X - Vector.MinNative(a.HalfWidth, Vector.MaxNative(negativeHalfWidth, bc01X));
+            //    bc01Y = bc01Y - Vector.MinNative(a.HalfHeight, Vector.MaxNative(negativeHalfHeight, bc01Y));
+            //    bc01Z = bc01Z - Vector.MinNative(a.HalfLength, Vector.MaxNative(negativeHalfLength, bc01Z));
+            //    bc10X = bc10X - Vector.MinNative(a.HalfWidth, Vector.MaxNative(negativeHalfWidth, bc10X));
+            //    bc10Y = bc10Y - Vector.MinNative(a.HalfHeight, Vector.MaxNative(negativeHalfHeight, bc10Y));
+            //    bc10Z = bc10Z - Vector.MinNative(a.HalfLength, Vector.MaxNative(negativeHalfLength, bc10Z));
+            //    bc11X = bc11X - Vector.MinNative(a.HalfWidth, Vector.MaxNative(negativeHalfWidth, bc11X));
+            //    bc11Y = bc11Y - Vector.MinNative(a.HalfHeight, Vector.MaxNative(negativeHalfHeight, bc11Y));
+            //    bc11Z = bc11Z - Vector.MinNative(a.HalfLength, Vector.MaxNative(negativeHalfLength, bc11Z));
             //    var distanceSquaredBC00 = bc00X * bc00X + bc00Y * bc00Y + bc00Z * bc00Z;
             //    var distanceSquaredBC01 = bc01X * bc01X + bc01Y * bc01Y + bc01Z * bc01Z;
             //    var distanceSquaredBC10 = bc10X * bc10X + bc10Y * bc10Y + bc10Z * bc10Z;
             //    var distanceSquaredBC11 = bc11X * bc11X + bc11Y * bc11Y + bc11Z * bc11Z;
-            //    distanceSquared = Vector.Min(distanceSquared, Vector.Min(Vector.Min(distanceSquaredBC00, distanceSquaredBC01), Vector.Min(distanceSquaredBC10, distanceSquaredBC11)));
+            //    distanceSquared = Vector.MinNative(distanceSquared, Vector.MinNative(Vector.MinNative(distanceSquaredBC00, distanceSquaredBC01), Vector.MinNative(distanceSquaredBC10, distanceSquaredBC11)));
             //    var useBC00 = Vector.Equals(distanceSquared, distanceSquaredBC00);
             //    var useBC01 = Vector.Equals(distanceSquared, distanceSquaredBC01);
             //    var useBC10 = Vector.Equals(distanceSquared, distanceSquaredBC10);
@@ -507,23 +507,23 @@ namespace BepuPhysics.CollisionDetection.CollisionTasks
             //    var ca11X = vC.X + ca.X * tClosestOnCA11;
             //    var ca11Y = vC.Y + ca.Y * tClosestOnCA11;
             //    var ca11Z = vC.Z + ca.Z * tClosestOnCA11;
-            //    ca00X = ca00X - Vector.Min(a.HalfWidth, Vector.Max(negativeHalfWidth, ca00X));
-            //    ca00Y = ca00Y - Vector.Min(a.HalfHeight, Vector.Max(negativeHalfHeight, ca00Y));
-            //    ca00Z = ca00Z - Vector.Min(a.HalfLength, Vector.Max(negativeHalfLength, ca00Z));
-            //    ca01X = ca01X - Vector.Min(a.HalfWidth, Vector.Max(negativeHalfWidth, ca01X));
-            //    ca01Y = ca01Y - Vector.Min(a.HalfHeight, Vector.Max(negativeHalfHeight, ca01Y));
-            //    ca01Z = ca01Z - Vector.Min(a.HalfLength, Vector.Max(negativeHalfLength, ca01Z));
-            //    ca10X = ca10X - Vector.Min(a.HalfWidth, Vector.Max(negativeHalfWidth, ca10X));
-            //    ca10Y = ca10Y - Vector.Min(a.HalfHeight, Vector.Max(negativeHalfHeight, ca10Y));
-            //    ca10Z = ca10Z - Vector.Min(a.HalfLength, Vector.Max(negativeHalfLength, ca10Z));
-            //    ca11X = ca11X - Vector.Min(a.HalfWidth, Vector.Max(negativeHalfWidth, ca11X));
-            //    ca11Y = ca11Y - Vector.Min(a.HalfHeight, Vector.Max(negativeHalfHeight, ca11Y));
-            //    ca11Z = ca11Z - Vector.Min(a.HalfLength, Vector.Max(negativeHalfLength, ca11Z));
+            //    ca00X = ca00X - Vector.MinNative(a.HalfWidth, Vector.MaxNative(negativeHalfWidth, ca00X));
+            //    ca00Y = ca00Y - Vector.MinNative(a.HalfHeight, Vector.MaxNative(negativeHalfHeight, ca00Y));
+            //    ca00Z = ca00Z - Vector.MinNative(a.HalfLength, Vector.MaxNative(negativeHalfLength, ca00Z));
+            //    ca01X = ca01X - Vector.MinNative(a.HalfWidth, Vector.MaxNative(negativeHalfWidth, ca01X));
+            //    ca01Y = ca01Y - Vector.MinNative(a.HalfHeight, Vector.MaxNative(negativeHalfHeight, ca01Y));
+            //    ca01Z = ca01Z - Vector.MinNative(a.HalfLength, Vector.MaxNative(negativeHalfLength, ca01Z));
+            //    ca10X = ca10X - Vector.MinNative(a.HalfWidth, Vector.MaxNative(negativeHalfWidth, ca10X));
+            //    ca10Y = ca10Y - Vector.MinNative(a.HalfHeight, Vector.MaxNative(negativeHalfHeight, ca10Y));
+            //    ca10Z = ca10Z - Vector.MinNative(a.HalfLength, Vector.MaxNative(negativeHalfLength, ca10Z));
+            //    ca11X = ca11X - Vector.MinNative(a.HalfWidth, Vector.MaxNative(negativeHalfWidth, ca11X));
+            //    ca11Y = ca11Y - Vector.MinNative(a.HalfHeight, Vector.MaxNative(negativeHalfHeight, ca11Y));
+            //    ca11Z = ca11Z - Vector.MinNative(a.HalfLength, Vector.MaxNative(negativeHalfLength, ca11Z));
             //    var distanceSquaredCA00 = ca00X * ca00X + ca00Y * ca00Y + ca00Z * ca00Z;
             //    var distanceSquaredCA01 = ca01X * ca01X + ca01Y * ca01Y + ca01Z * ca01Z;
             //    var distanceSquaredCA10 = ca10X * ca10X + ca10Y * ca10Y + ca10Z * ca10Z;
             //    var distanceSquaredCA11 = ca11X * ca11X + ca11Y * ca11Y + ca11Z * ca11Z;
-            //    distanceSquared = Vector.Min(distanceSquared, Vector.Min(Vector.Min(distanceSquaredCA00, distanceSquaredCA01), Vector.Min(distanceSquaredCA10, distanceSquaredCA11)));
+            //    distanceSquared = Vector.MinNative(distanceSquared, Vector.MinNative(Vector.MinNative(distanceSquaredCA00, distanceSquaredCA01), Vector.MinNative(distanceSquaredCA10, distanceSquaredCA11)));
             //    var useCA00 = Vector.Equals(distanceSquared, distanceSquaredCA00);
             //    var useCA01 = Vector.Equals(distanceSquared, distanceSquaredCA01);
             //    var useCA10 = Vector.Equals(distanceSquared, distanceSquaredCA10);
@@ -628,8 +628,8 @@ namespace BepuPhysics.CollisionDetection.CollisionTasks
             //Note that using a raw absolute epsilon would have a varying effect based on the scale of the involved shapes.
             //The minimum across the maxes is intended to avoid cases like a huge box being used as a plane, causing a massive size disparity.
             //Using its sizes as a threshold would tend to kill off perfectly valid contacts.
-            var epsilonScale = Vector.Min(
-                Vector.Max(a.HalfWidth, Vector.Max(a.HalfHeight, a.HalfLength)),
+            var epsilonScale = Vector.MinNative(
+                Vector.MaxNative(a.HalfWidth, Vector.MaxNative(a.HalfHeight, a.HalfLength)),
                 triangleEpsilonScale);
 
             //We will be working on the surface of the triangle, but we'd still like a 2d parameterization of the surface for contact reduction.

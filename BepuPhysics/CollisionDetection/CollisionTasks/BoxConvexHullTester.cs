@@ -30,7 +30,7 @@ namespace BepuPhysics.CollisionDetection.CollisionTasks
             var boxSupportFinder = default(BoxSupportFinder);
             var inactiveLanes = BundleIndexing.CreateTrailingMaskForCountInBundle(pairCount);
             b.EstimateEpsilonScale(inactiveLanes, out var hullEpsilonScale);
-            var epsilonScale = Vector.Min(Vector.Max(a.HalfWidth, Vector.Max(a.HalfHeight, a.HalfLength)), hullEpsilonScale);
+            var epsilonScale = Vector.MinNative(Vector.MaxNative(a.HalfWidth, Vector.MaxNative(a.HalfHeight, a.HalfLength)), hullEpsilonScale);
             var depthThreshold = -speculativeMargin;
             DepthRefiner<ConvexHull, ConvexHullWide, ConvexHullSupportFinder, Box, BoxWide, BoxSupportFinder>.FindMinimumDepth(
                 b, a, localOffsetA, hullLocalBoxOrientation, ref hullSupportFinder, ref boxSupportFinder, initialNormal, inactiveLanes, 1e-5f * epsilonScale, depthThreshold,
@@ -171,7 +171,7 @@ namespace BepuPhysics.CollisionDetection.CollisionTasks
                     var hullEdgeStartToBoxEdgeY = boxEdgeStartY - hullEdgeStartY;
                     var hullEdgeStartToBoxEdgeZ = boxEdgeStartZ - hullEdgeStartZ;
                     var boxVertexContainmentDots = hullEdgePlaneNormalX * hullEdgeStartToBoxEdgeX + hullEdgePlaneNormalY * hullEdgeStartToBoxEdgeY + hullEdgePlaneNormalZ * hullEdgeStartToBoxEdgeZ;
-                    maximumVertexContainmentDots = Vector4.Max(maximumVertexContainmentDots, boxVertexContainmentDots);
+                    maximumVertexContainmentDots = Vector4.MaxNative(maximumVertexContainmentDots, boxVertexContainmentDots);
                     //t = dot(pointOnBoxEdge - hullEdgeStart, edgePlaneNormal) / dot(edgePlaneNormal, hullEdgeOffset)
                     var numerator = hullEdgeStartToBoxEdgeX * edgePlaneNormalX + hullEdgeStartToBoxEdgeY * edgePlaneNormalY + hullEdgeStartToBoxEdgeZ * edgePlaneNormalZ;
                     //Since we're sensitive to the sign of the denominator, the winding of the box edges matters.

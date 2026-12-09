@@ -30,7 +30,7 @@ namespace BepuPhysics.CollisionDetection.CollisionTasks
             var sphereSupportFinder = default(SphereSupportFinder);
             var inactiveLanes = BundleIndexing.CreateTrailingMaskForCountInBundle(pairCount);
             b.EstimateEpsilonScale(inactiveLanes, out var hullEpsilonScale);
-            var epsilonScale = Vector.Min(a.Radius, hullEpsilonScale);
+            var epsilonScale = Vector.MinNative(a.Radius, hullEpsilonScale);
             DepthRefiner<ConvexHull, ConvexHullWide, ConvexHullSupportFinder, Sphere, SphereWide, SphereSupportFinder>.FindMinimumDepth(
                 b, a, localOffsetA, identity, ref hullSupportFinder, ref sphereSupportFinder, initialNormal, inactiveLanes, 1e-5f * epsilonScale, -speculativeMargin, 
                 out var depth, out var localNormal, out var closestOnHull);

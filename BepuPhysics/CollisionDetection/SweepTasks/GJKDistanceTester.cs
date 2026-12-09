@@ -92,7 +92,7 @@ namespace BepuPhysics.CollisionDetection.SweepTasks
             var bFeatureContribution = Vector.ConditionalSelect(Vector.GreaterThan(abT, Vector<float>.Zero), bFeatureId, Vector<int>.Zero);
             var featureIdCandidate = Vector.BitwiseOr(aFeatureContribution, bFeatureContribution);
 
-            abT = Vector.Max(Vector<float>.Zero, Vector.Min(Vector<float>.One, abT));
+            abT = Vector.MaxNative(Vector<float>.Zero, Vector.MinNative(Vector<float>.One, abT));
             Vector3Wide.Scale(ab, abT, out var closestOnAB);
             Vector3Wide.Add(closestOnAB, a, out closestOnAB);
             Vector3Wide.Subtract(bOnA, aOnA, out var abOnA);
@@ -358,17 +358,17 @@ namespace BepuPhysics.CollisionDetection.SweepTasks
             {
                 supportFinderA.GetMargin(a, out var marginA);
                 supportFinderB.GetMargin(b, out var marginB);
-                containmentEpsilon = Vector.Max(containmentEpsilon, marginA + marginB);
+                containmentEpsilon = Vector.MaxNative(containmentEpsilon, marginA + marginB);
             }
             else if (supportFinderA.HasMargin)
             {
                 supportFinderA.GetMargin(a, out var marginA);
-                containmentEpsilon = Vector.Max(containmentEpsilon, marginA);
+                containmentEpsilon = Vector.MaxNative(containmentEpsilon, marginA);
             }
             else if (supportFinderB.HasMargin)
             {
                 supportFinderB.GetMargin(b, out var marginB);
-                containmentEpsilon = Vector.Max(containmentEpsilon, marginB);
+                containmentEpsilon = Vector.MaxNative(containmentEpsilon, marginB);
             }
             var containmentEpsilonSquared = containmentEpsilon * containmentEpsilon;
             var distanceSquared = new Vector<float>(float.MaxValue);
@@ -391,7 +391,7 @@ namespace BepuPhysics.CollisionDetection.SweepTasks
                 //It's used in conjunction with the later test because it is less aggressive- typically, the epsilon test will save an iteration.
                 //This allows a more aggressive fallback termination compared to a fixed maximum iteration count without affecting the termination result.
                 var noProgressMade = Vector.GreaterThanOrEqual(newDistanceSquared, distanceSquared);
-                distanceSquared = Vector.Min(distanceSquared, newDistanceSquared);
+                distanceSquared = Vector.MinNative(distanceSquared, newDistanceSquared);
                 var aboutToTerminate = Vector.AndNot(noProgressMade, terminatedMask);
                 Vector3Wide.ConditionalSelect(aboutToTerminate, simplexClosestA, closestA, out closestA);
                 Vector3Wide.ConditionalSelect(aboutToTerminate, simplexClosest, normal, out normal);

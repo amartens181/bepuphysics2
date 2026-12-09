@@ -55,7 +55,7 @@ namespace BepuPhysics.CollisionDetection.CollisionTasks
             Vector2Wide.Dot(linePosition, linePosition, out var c);
             var radiusSquared = radius * radius;
             c -= radiusSquared;
-            var tOffset = Vector.SquareRoot(Vector.Max(Vector<float>.Zero, b * b - a * c)) * inverseA;
+            var tOffset = Vector.SquareRoot(Vector.MaxNative(Vector<float>.Zero, b * b - a * c)) * inverseA;
             var tBase = -b * inverseA;
             tMin = tBase - tOffset;
             tMax = tBase + tOffset;
@@ -153,7 +153,7 @@ namespace BepuPhysics.CollisionDetection.CollisionTasks
             var inactiveLanes = BundleIndexing.CreateTrailingMaskForCountInBundle(pairCount);
 
             var depthThreshold = -speculativeMargin;
-            var epsilonScale = Vector.Min(Vector.Max(a.HalfLength, a.Radius), Vector.Max(b.HalfLength, b.Radius));
+            var epsilonScale = Vector.MinNative(Vector.MaxNative(a.HalfLength, a.Radius), Vector.MaxNative(b.HalfLength, b.Radius));
             DepthRefiner.FindMinimumDepth(
                 b, a, localOffsetA, rA, ref supportFinder, ref supportFinder, localNormal, inactiveLanes, epsilonScale * new Vector<float>(1e-6f), depthThreshold,
                 out var depth, out localNormal, out var closestOnB, maximumIterations: 25);
@@ -257,8 +257,8 @@ namespace BepuPhysics.CollisionDetection.CollisionTasks
                     Vector2Wide.Subtract(lineEndOnA, lineStartOnA, out var lineDirectionOnA);
                     Vector2Wide.Subtract(contact1LineEndpoint, initialLineStart, out var contact1LineDirectionOnB);
                     IntersectLineCircle(lineStartOnA, lineDirectionOnA, a.Radius, out var contact1TMinA, out var contact1TMaxA);
-                    var firstLineTMin = Vector.Max(contact1TMinA, Vector<float>.Zero);
-                    var firstLineTMax = Vector.Min(contact1TMaxA, Vector<float>.One);
+                    var firstLineTMin = Vector.MaxNative(contact1TMinA, Vector<float>.Zero);
+                    var firstLineTMax = Vector.MinNative(contact1TMaxA, Vector<float>.One);
                     Vector2Wide.Scale(contact1LineDirectionOnB, firstLineTMin, out capContact0);
                     Vector2Wide.Add(initialLineStart, capContact0, out capContact0);
                     Vector2Wide.Scale(contact1LineDirectionOnB, firstLineTMax, out var capContact1);
@@ -268,7 +268,7 @@ namespace BepuPhysics.CollisionDetection.CollisionTasks
                     //at point where it would find the A-B circle intersections, or at the midpoint of A if the circle intersections are further out.
                     //Note that for not-entirely-parallel faces, it won't quite match up with the true intersections since the projected cap of A is an ellipse.
                     var circleIntersectionT = 0.5f * (horizontalOffsetLength + (b.Radius * b.Radius - a.Radius * a.Radius) * inverseHorizontalOffsetLength);
-                    var secondLineStartT = Vector.Min(horizontalOffsetLength, Vector.Max(Vector<float>.Zero, circleIntersectionT));
+                    var secondLineStartT = Vector.MinNative(horizontalOffsetLength, Vector.MaxNative(Vector<float>.Zero, circleIntersectionT));
                     Vector2Wide.Scale(horizontalOffsetDirection, secondLineStartT, out var secondLineStartOnB);
                     Vector2Wide secondLineDirectionOnB;
                     secondLineDirectionOnB.X = horizontalOffsetDirection.Y;
@@ -281,8 +281,8 @@ namespace BepuPhysics.CollisionDetection.CollisionTasks
 
                     IntersectLineCircle(secondLineStartOnA, secondLineDirectionOnA, a.Radius, out var secondLineTMinA, out var secondLineTMaxA);
                     IntersectLineCircle(secondLineStartOnB, secondLineDirectionOnB, b.Radius, out var secondLineTMinB, out var secondLineTMaxB);
-                    var secondLineTMin = Vector.Max(secondLineTMinA, secondLineTMinB);
-                    var secondLineTMax = Vector.Min(secondLineTMaxA, secondLineTMaxB);
+                    var secondLineTMin = Vector.MaxNative(secondLineTMinA, secondLineTMinB);
+                    var secondLineTMax = Vector.MinNative(secondLineTMaxA, secondLineTMaxB);
 
                     Vector2Wide.Scale(secondLineDirectionOnB, secondLineTMin, out var capContact2);
                     Vector2Wide.Scale(secondLineDirectionOnB, secondLineTMax, out var capContact3);
@@ -291,8 +291,8 @@ namespace BepuPhysics.CollisionDetection.CollisionTasks
 
                     //We've built everything assuming perfectly parallel caps. The manifold we have so far may not include the deepest points.
                     //Replace one of the four points with the deepest point (extremeB) if necessary.
-                    var weightAParallel = Vector.Max(Vector<float>.Zero, Vector.Min(Vector<float>.One, (absADot - parallelThreshold) * inverseParallelInterpolationSpan));
-                    var weightBParallel = Vector.Max(Vector<float>.Zero, Vector.Min(Vector<float>.One, (absBDot - parallelThreshold) * inverseParallelInterpolationSpan));
+                    var weightAParallel = Vector.MaxNative(Vector<float>.Zero, Vector.MinNative(Vector<float>.One, (absADot - parallelThreshold) * inverseParallelInterpolationSpan));
+                    var weightBParallel = Vector.MaxNative(Vector<float>.Zero, Vector.MinNative(Vector<float>.One, (absBDot - parallelThreshold) * inverseParallelInterpolationSpan));
                     var parallelWeight = weightAParallel * weightBParallel;
                     var extremeWeight = Vector<float>.One - parallelWeight;
                     Vector2Wide.Subtract(extremeB, secondLineStartOnB, out var manifoldCenterToExtremeB);
@@ -368,8 +368,8 @@ namespace BepuPhysics.CollisionDetection.CollisionTasks
                 var sideHalfLength = Vector.ConditionalSelect(useCapA, b.HalfLength, a.HalfLength);
                 Vector2Wide.Subtract(projectedLineEnd, projectedLineStart, out var projectedLineDirection);
                 IntersectLineCircle(projectedLineStart, projectedLineDirection, radius, out var tMin, out var tMax);
-                tMin = Vector.Min(sideHalfLength, Vector.Max(-sideHalfLength, tMin));
-                tMax = Vector.Min(sideHalfLength, tMax);
+                tMin = Vector.MinNative(sideHalfLength, Vector.MaxNative(-sideHalfLength, tMin));
+                tMax = Vector.MinNative(sideHalfLength, tMax);
 
                 //To be consistent with the other contact generation cases, we want contacts to be on cylinder B. So:
                 //If the cap was on A, that means the side was B and we should scale the sideLineB to get our contacts.

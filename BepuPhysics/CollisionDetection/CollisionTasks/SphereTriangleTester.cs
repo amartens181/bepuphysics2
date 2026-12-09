@@ -21,7 +21,7 @@ namespace BepuPhysics.CollisionDetection.CollisionTasks
         static void Select(ref Vector<float> distanceSquared, ref Vector3Wide localNormal, ref Vector<float> distanceSquaredCandidate, ref Vector3Wide localNormalCandidate)
         {
             var useCandidate = Vector.LessThan(distanceSquaredCandidate, distanceSquared);
-            distanceSquared = Vector.Min(distanceSquaredCandidate, distanceSquared);
+            distanceSquared = Vector.MinNative(distanceSquaredCandidate, distanceSquared);
             Vector3Wide.ConditionalSelect(useCandidate, localNormalCandidate, localNormal, out localNormal);
         }
 
@@ -80,7 +80,7 @@ namespace BepuPhysics.CollisionDetection.CollisionTasks
                 //This does some partially redundant work if the edge is AB or AC, but given that we didn't have bcbc or bcpb, it's fine.
                 Vector3Wide.Dot(negativeEdgeStartToP, edgeDirection, out var negativeOffsetDotEdge);
                 Vector3Wide.Dot(edgeDirection, edgeDirection, out var edgeDotEdge);
-                var edgeScale = Vector.Max(Vector<float>.Zero, Vector.Min(Vector<float>.One, -negativeOffsetDotEdge / edgeDotEdge));
+                var edgeScale = Vector.MaxNative(Vector<float>.Zero, Vector.MinNative(Vector<float>.One, -negativeOffsetDotEdge / edgeDotEdge));
                 Vector3Wide.Scale(edgeDirection, edgeScale, out var pointOnEdge);
                 Vector3Wide.Add(edgeStart, pointOnEdge, out pointOnEdge);
 

@@ -60,7 +60,7 @@ namespace BepuPhysics.CollisionDetection.SweepTasks
                 //This does some partially redundant work if the edge is AB or AC, but given that we didn't have bcbc or bcpb, it's fine.
                 Vector3Wide.Dot(negativeEdgeStartToP, edgeDirection, out var negativeOffsetDotEdge);
                 Vector3Wide.Dot(edgeDirection, edgeDirection, out var edgeDotEdge);
-                var edgeScale = Vector.Max(Vector<float>.Zero, Vector.Min(Vector<float>.One, -negativeOffsetDotEdge / edgeDotEdge));
+                var edgeScale = Vector.MaxNative(Vector<float>.Zero, Vector.MinNative(Vector<float>.One, -negativeOffsetDotEdge / edgeDotEdge));
                 Vector3Wide.Scale(edgeDirection, edgeScale, out var pointOnEdge);
                 Vector3Wide.Add(edgeStart, pointOnEdge, out pointOnEdge);
 

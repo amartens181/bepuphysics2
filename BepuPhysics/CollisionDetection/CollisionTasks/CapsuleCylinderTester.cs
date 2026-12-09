@@ -21,7 +21,7 @@ namespace BepuPhysics.CollisionDetection.CollisionTasks
             var needHorizontalClamp = Vector.GreaterThan(horizontalDistanceSquared, radiusSquared);
             var clampScale = b.Radius / Vector.SquareRoot(horizontalDistanceSquared);
             clamped.X = Vector.ConditionalSelect(needHorizontalClamp, clampScale * p.X, p.X);
-            clamped.Y = Vector.Max(-b.HalfLength, Vector.Min(b.HalfLength, p.Y));
+            clamped.Y = Vector.MaxNative(-b.HalfLength, Vector.MinNative(b.HalfLength, p.Y));
             clamped.Z = Vector.ConditionalSelect(needHorizontalClamp, clampScale * p.Z, p.Z);
         }
 
@@ -40,7 +40,7 @@ namespace BepuPhysics.CollisionDetection.CollisionTasks
             {
                 Bounce(lineOrigin, lineDirection, t, b, radiusSquared, out _, out var clamped);
                 Vector3Wide.Dot(clamped, lineDirection, out var conservativeNewT);
-                conservativeNewT = Vector.Max(min, Vector.Min(max, conservativeNewT - originDot));
+                conservativeNewT = Vector.MaxNative(min, Vector.MinNative(max, conservativeNewT - originDot));
                 var change = conservativeNewT - t;
                 //Check for deactivated lanes and see if we can exit early.
                 var laneShouldDeactivate = Vector.LessThan(Vector.Abs(change), epsilon);
@@ -89,7 +89,7 @@ namespace BepuPhysics.CollisionDetection.CollisionTasks
             const float upperThresholdAngle = 0.15f;
             const float lowerThreshold = lowerThresholdAngle * lowerThresholdAngle;
             const float upperThreshold = upperThresholdAngle * upperThresholdAngle;
-            var intervalWeight = Vector.Max(Vector<float>.Zero, Vector.Min(Vector<float>.One, (new Vector<float>(upperThreshold) - squaredAngle) * new Vector<float>(1f / (upperThreshold - lowerThreshold))));
+            var intervalWeight = Vector.MaxNative(Vector<float>.Zero, Vector.MinNative(Vector<float>.One, (new Vector<float>(upperThreshold) - squaredAngle) * new Vector<float>(1f / (upperThreshold - lowerThreshold))));
             //If the line segments intersect, even if they're coplanar, we would ideally stick to using a single point. Would be easy enough,
             //but we don't bother because it's such a weird and extremely temporary corner case. Not really worth handling.
             var weightedTb = tb - tb * intervalWeight;
@@ -110,7 +110,7 @@ namespace BepuPhysics.CollisionDetection.CollisionTasks
             var dbOffsetB = localOffsetB.Y;
             var dadb = da.Y;
             //Note potential division by zero when the axes are parallel. Arbitrarily clamp; near zero values will instead produce extreme values which get clamped to reasonable results.
-            ta = (daOffsetB - dbOffsetB * dadb) / Vector.Max(new Vector<float>(1e-15f), Vector<float>.One - dadb * dadb);
+            ta = (daOffsetB - dbOffsetB * dadb) / Vector.MaxNative(new Vector<float>(1e-15f), Vector<float>.One - dadb * dadb);
             //tb = ta * (da * db) - db * (b - a)
             tb = ta * dadb - dbOffsetB;
 
@@ -122,12 +122,12 @@ namespace BepuPhysics.CollisionDetection.CollisionTasks
             var absdadb = Vector.Abs(dadb);
             var bOntoAOffset = bHalfLength * absdadb;
             var aOntoBOffset = aHalfLength * absdadb;
-            taMin = Vector.Max(-aHalfLength, Vector.Min(aHalfLength, daOffsetB - bOntoAOffset));
-            taMax = Vector.Min(aHalfLength, Vector.Max(-aHalfLength, daOffsetB + bOntoAOffset));
-            tbMin = Vector.Max(-bHalfLength, Vector.Min(bHalfLength, -aOntoBOffset - dbOffsetB));
-            tbMax = Vector.Min(bHalfLength, Vector.Max(-bHalfLength, aOntoBOffset - dbOffsetB));
-            ta = Vector.Min(Vector.Max(ta, taMin), taMax);
-            tb = Vector.Min(Vector.Max(tb, tbMin), tbMax);
+            taMin = Vector.MaxNative(-aHalfLength, Vector.MinNative(aHalfLength, daOffsetB - bOntoAOffset));
+            taMax = Vector.MinNative(aHalfLength, Vector.MaxNative(-aHalfLength, daOffsetB + bOntoAOffset));
+            tbMin = Vector.MaxNative(-bHalfLength, Vector.MinNative(bHalfLength, -aOntoBOffset - dbOffsetB));
+            tbMax = Vector.MinNative(bHalfLength, Vector.MaxNative(-bHalfLength, aOntoBOffset - dbOffsetB));
+            ta = Vector.MinNative(Vector.MaxNative(ta, taMin), taMax);
+            tb = Vector.MinNative(Vector.MaxNative(tb, tbMin), tbMax);
         }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -196,7 +196,7 @@ namespace BepuPhysics.CollisionDetection.CollisionTasks
 
                 //Compute the depth along the internal edge normal.
                 Vector3Wide.Dot(localOffsetA, internalEdgeNormal, out var centerSeparationAlongNormal);
-                var cylinderContribution = Vector.Abs(b.HalfLength * internalEdgeNormal.Y) + b.Radius * Vector.SquareRoot(Vector.Max(Vector<float>.Zero, Vector<float>.One - internalEdgeNormal.Y * internalEdgeNormal.Y));
+                var cylinderContribution = Vector.Abs(b.HalfLength * internalEdgeNormal.Y) + b.Radius * Vector.SquareRoot(Vector.MaxNative(Vector<float>.Zero, Vector<float>.One - internalEdgeNormal.Y * internalEdgeNormal.Y));
                 Vector3Wide.Dot(capsuleAxis, internalEdgeNormal, out var capsuleAxisDotNormal);
                 var capsuleContribution = Vector.Abs(capsuleAxisDotNormal) * a.HalfLength;
                 var internalEdgeDepth = cylinderContribution + capsuleContribution - centerSeparationAlongNormal;
@@ -284,10 +284,10 @@ namespace BepuPhysics.CollisionDetection.CollisionTasks
                 Vector2Wide.Dot(projectedNegative, projectedOffset, out var coefficientB);
                 Vector2Wide.Dot(projectedOffset, projectedOffset, out var coefficientA);
                 var inverseA = Vector<float>.One / coefficientA;
-                var tOffset = Vector.SquareRoot(Vector.Max(Vector<float>.Zero, coefficientB * coefficientB - coefficientA * coefficientC)) * inverseA;
+                var tOffset = Vector.SquareRoot(Vector.MaxNative(Vector<float>.Zero, coefficientB * coefficientB - coefficientA * coefficientC)) * inverseA;
                 var tBase = -coefficientB * inverseA;
-                var tMin = Vector.Max(Vector<float>.Zero, Vector.Min(Vector<float>.One, tBase - tOffset));
-                var tMax = Vector.Max(Vector<float>.Zero, Vector.Min(Vector<float>.One, tBase + tOffset));
+                var tMin = Vector.MaxNative(Vector<float>.Zero, Vector.MinNative(Vector<float>.One, tBase - tOffset));
+                var tMax = Vector.MaxNative(Vector<float>.Zero, Vector.MinNative(Vector<float>.One, tBase + tOffset));
                 //If the projected length is zero, just treat both points as being in the same location (at tNegative).
                 var useFallback = Vector.LessThan(Vector.Abs(coefficientA), new Vector<float>(1e-12f));
                 tMin = Vector.ConditionalSelect(useFallback, Vector<float>.Zero, tMin);

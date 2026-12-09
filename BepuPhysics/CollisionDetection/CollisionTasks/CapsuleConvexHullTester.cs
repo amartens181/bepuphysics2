@@ -29,7 +29,7 @@ namespace BepuPhysics.CollisionDetection.CollisionTasks
             var capsuleSupportFinder = default(CapsuleSupportFinder);
             var inactiveLanes = BundleIndexing.CreateTrailingMaskForCountInBundle(pairCount);
             b.EstimateEpsilonScale(inactiveLanes, out var hullEpsilonScale);
-            var epsilonScale = Vector.Min(a.Radius, hullEpsilonScale);
+            var epsilonScale = Vector.MinNative(a.Radius, hullEpsilonScale);
             var depthThreshold = -speculativeMargin;
             DepthRefiner<ConvexHull, ConvexHullWide, ConvexHullSupportFinder, Capsule, CapsuleWide, CapsuleSupportFinder>.FindMinimumDepth(
                 b, a, localOffsetA, hullLocalCapsuleOrientation, ref hullSupportFinder, ref capsuleSupportFinder, initialNormal, inactiveLanes, 1e-5f * epsilonScale, depthThreshold,
@@ -141,8 +141,8 @@ namespace BepuPhysics.CollisionDetection.CollisionTasks
             var tEntry = latestEntryNumeratorBundle / latestEntryDenominatorBundle;
             var tExit = earliestExitNumeratorBundle / earliestExitDenominatorBundle;
             var negatedHalfLength = -a.HalfLength;
-            tEntry = Vector.Max(negatedHalfLength, Vector.Min(a.HalfLength, tEntry));
-            tExit = Vector.Max(negatedHalfLength, Vector.Min(a.HalfLength, tExit));
+            tEntry = Vector.MaxNative(negatedHalfLength, Vector.MinNative(a.HalfLength, tEntry));
+            tExit = Vector.MaxNative(negatedHalfLength, Vector.MinNative(a.HalfLength, tExit));
 
             Vector3Wide.Scale(localCapsuleAxis, tEntry, out var localOffset0);
             Vector3Wide.Scale(localCapsuleAxis, tExit, out var localOffset1);

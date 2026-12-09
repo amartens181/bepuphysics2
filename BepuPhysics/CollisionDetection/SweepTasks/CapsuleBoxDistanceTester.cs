@@ -63,15 +63,15 @@ namespace BepuPhysics.CollisionDetection.SweepTasks
             Vector3Wide.Dot(capsuleAxis, boxEdgeDirection, out var dadb);
 
             //Note division by zero guard.
-            var ta = (abda - abdb * dadb) / Vector.Max(new Vector<float>(1e-15f), (Vector<float>.One - dadb * dadb));
+            var ta = (abda - abdb * dadb) / Vector.MaxNative(new Vector<float>(1e-15f), (Vector<float>.One - dadb * dadb));
 
             //In some cases, ta won't be in a useful location. Need to constrain it to the projection of the box edge onto the capsule edge.
             //B onto A: +-BHalfExtent * (da * db) + da * ab
             var bHalfExtent = Vector.ConditionalSelect(useEdgeX, box.HalfWidth, Vector.ConditionalSelect(useEdgeY, box.HalfHeight, box.HalfLength));
             var bOntoAOffset = bHalfExtent * Vector.Abs(dadb);
-            var taMin = Vector.Max(-capsuleHalfLength, Vector.Min(capsuleHalfLength, abda - bOntoAOffset));
-            var taMax = Vector.Min(capsuleHalfLength, Vector.Max(-capsuleHalfLength, abda + bOntoAOffset));
-            ta = Vector.Min(Vector.Max(ta, taMin), taMax);
+            var taMin = Vector.MaxNative(-capsuleHalfLength, Vector.MinNative(capsuleHalfLength, abda - bOntoAOffset));
+            var taMax = Vector.MinNative(capsuleHalfLength, Vector.MaxNative(-capsuleHalfLength, abda + bOntoAOffset));
+            ta = Vector.MinNative(Vector.MaxNative(ta, taMin), taMax);
 
             Vector3Wide.Scale(capsuleAxis, ta, out var offsetAlongCapsule);
             Vector3Wide.Add(offsetA, offsetAlongCapsule, out closestPointFromEdge);
@@ -82,9 +82,9 @@ namespace BepuPhysics.CollisionDetection.SweepTasks
             in BoxWide box, out Vector<float> depth, out Vector3Wide normal)
         {
             Vector3Wide clamped;
-            clamped.X = Vector.Min(box.HalfWidth, Vector.Max(-box.HalfWidth, endpoint.X));
-            clamped.Y = Vector.Min(box.HalfHeight, Vector.Max(-box.HalfHeight, endpoint.Y));
-            clamped.Z = Vector.Min(box.HalfLength, Vector.Max(-box.HalfLength, endpoint.Z));
+            clamped.X = Vector.MinNative(box.HalfWidth, Vector.MaxNative(-box.HalfWidth, endpoint.X));
+            clamped.Y = Vector.MinNative(box.HalfHeight, Vector.MaxNative(-box.HalfHeight, endpoint.Y));
+            clamped.Z = Vector.MinNative(box.HalfLength, Vector.MaxNative(-box.HalfLength, endpoint.Z));
             Vector3Wide.Subtract(endpoint, clamped, out normal);
 
             Vector3Wide.Length(normal, out var length);
@@ -123,7 +123,7 @@ namespace BepuPhysics.CollisionDetection.SweepTasks
 
             //closest point on axis to origin = offsetA - (offsetA * capsuleAxis) * capsuleAxis
             Vector3Wide.Dot(offsetA, capsuleAxis, out var dot);
-            var clampedDot = Vector.Min(capsuleHalfLength, Vector.Max(-capsuleHalfLength, dot));
+            var clampedDot = Vector.MinNative(capsuleHalfLength, Vector.MaxNative(-capsuleHalfLength, dot));
             Vector3Wide.Scale(capsuleAxis, clampedDot, out var axisOffset);
             Vector3Wide.Subtract(offsetA, axisOffset, out var closestOnAxis);
 
@@ -155,7 +155,7 @@ namespace BepuPhysics.CollisionDetection.SweepTasks
             ref Vector<float> edgeDepthCandidate, ref Vector3Wide edgeLocalNormalCandidate, Vector<int> edgeDirectionIndexCandidate)
         {
             var useCandidate = Vector.LessThan(edgeDepthCandidate, edgeDepth);
-            edgeDepth = Vector.Min(edgeDepth, edgeDepthCandidate);
+            edgeDepth = Vector.MinNative(edgeDepth, edgeDepthCandidate);
             Vector3Wide.ConditionalSelect(useCandidate, edgeLocalNormalCandidate, edgeLocalNormal, out edgeLocalNormal);
             edgeDirectionIndex = Vector.ConditionalSelect(useCandidate, edgeDirectionIndexCandidate, edgeDirectionIndex);
         }
@@ -166,7 +166,7 @@ namespace BepuPhysics.CollisionDetection.SweepTasks
             ref Vector<float> depthCandidate, ref Vector3Wide localNormalCandidate, ref Vector3Wide localClosestCandidate)
         {
             var useCandidate = Vector.LessThan(depthCandidate, depth);
-            depth = Vector.Min(depth, depthCandidate);
+            depth = Vector.MinNative(depth, depthCandidate);
             Vector3Wide.ConditionalSelect(useCandidate, localNormalCandidate, localNormal, out localNormal);
             Vector3Wide.ConditionalSelect(useCandidate, localClosestCandidate, localClosest, out localClosest);
         }
@@ -176,7 +176,7 @@ namespace BepuPhysics.CollisionDetection.SweepTasks
             ref Vector<float> depthCandidate, ref Vector3Wide localNormalCandidate)
         {
             var useCandidate = Vector.LessThan(depthCandidate, depth);
-            depth = Vector.Min(depth, depthCandidate);
+            depth = Vector.MinNative(depth, depthCandidate);
             Vector3Wide.ConditionalSelect(useCandidate, localNormalCandidate, localNormal, out localNormal);
         }
 

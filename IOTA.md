@@ -2,7 +2,8 @@
 
 [bepu/bepuphysics2](https://github.com/bepu/bepuphysics2) at `29ed4668` (2026-10-10, the `2.5.0-beta.33` tag) and the
 commits below, built for the IotaParticle game fleet. Upstream's `README.md` is unchanged; this file is ours. Apache-2.0,
-as upstream (`LICENSE.md`); every changed C# line carries a `//FORK:` or `//HOT n` comment.
+as upstream (`LICENSE.md`); every changed C# line carries a `//FORK:` or `//HOT n` comment, except the mechanical
+min/max rename (its row below).
 
 | Commit | Change | Upstream |
 |---|---|---|
@@ -11,6 +12,7 @@ as upstream (`LICENSE.md`); every changed C# line carries a `//FORK:` or `//HOT 
 | arm64 and SSE-only x64 transpose body state 4 lanes at a time | `Transpose4` on `Vector128`, used by gather/scatter, the bundle masks and `Bodies.IsKinematic` / `HasLockedInertia`, where upstream had an AVX path and a scalar loop | a PR candidate, with bench numbers on both architectures |
 | The binned tree builder reads its split axis without a vector spill off AVX | `ComputeBinIndex` picks the lane by branch where upstream did a variable-index `GetElement`, which arm64 compiles to a store and a reload | a PR candidate |
 | Bounding box overlap tests skip the movemask emulation on arm64 | `BoundingBox.IntersectsUnsafe` and `Intersects` read the lane mask with `xtn`, `fmov` and one `tst` where `ExtractMostSignificantBits` became `and`, `ushl`, `addv`, `smov` on every node test of every tree walk | a PR candidate |
+| Vector min/max use the native forms | every `Vector`, `Vector3`, `Vector4` and `Vector128` `Min`/`Max` (about 500 calls, the `.tt` templates included) is `MinNative`/`MaxNative`: since .NET 9 the plain forms follow IEEE NaN and signed-zero rules, a 9-instruction sequence on x64 where `MinNative` is one `vminps`; arm64 compiles both to one `fmin` | a PR candidate once upstream targets .NET 9 or later, where the native forms first exist; its net8.0 package pays the same x64 cost on a .NET 9+ runtime |
 | Our build files | `Bepu.props`: no strong-name key, net11.0, upstream's Release defines in every configuration, upstream's package metadata | ours only |
 | The hot-path marks | the `//HOT n` comments below | ours only |
 
@@ -60,6 +62,19 @@ four or five interleaved runs; iPhone 12 (A14), a NativeAOT Release publish, thr
 Same overlap counts on both machines, and the same `Bepu.Bench` state hashes, the phone's included. Whole-process
 instructions retired on the M3 fell about 12%, cycles about 10%. In a full step the walks are a few percent, so the
 scenes move about 1%, under their noise.
+
+Vector min/max (2026-12-08): Steam Deck (AMD Custom APU 0405, Zen 2, AVX2), a self-contained linux-x64 `Bepu.Bench`,
+six interleaved rounds of the two scenes, medians:
+
+| Scene | IEEE `Min`/`Max` | `MinNative`/`MaxNative` | |
+|---|---|---|---|
+| stacks | 5.12 ms | 4.98 ms | -2.6% |
+| rubble | 4.11 ms | 4.00 ms | -2.8% |
+
+Same state hashes on the Deck, and on the M3, where the machine code is identical. Bepu's x64 AVX2 code, compiled
+ahead of time for a box and capsule scene, has 7% fewer instructions; its `vblendvps` count fell from 1,525 to 300.
+The forms differ only on a NaN or on two zeros of opposite sign, where x64 returns the second operand, as
+`Vector.Min` itself did on .NET 8.
 
 ## Hot paths
 

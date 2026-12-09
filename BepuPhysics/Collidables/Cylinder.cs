@@ -66,7 +66,7 @@ namespace BepuPhysics.Collidables
             //We want to compute 3 different sample directions: (1,0,0), (0,1,0), and (0,0,1). This is equivalent to simply accessing the component X Y or Z out of the axis.
             //Using this fact, we can compute all three directions together:
             QuaternionEx.TransformUnitY(orientation, out var y);
-            var positiveDiscBoundOffsets = Vector3.SquareRoot(Vector3.Max(Vector3.Zero, Vector3.One - y * y)) * Radius;
+            var positiveDiscBoundOffsets = Vector3.SquareRoot(Vector3.MaxNative(Vector3.Zero, Vector3.One - y * y)) * Radius;
             max = Vector3.Abs(HalfLength * y) + positiveDiscBoundOffsets;
             //Cylinders are symmetric.
             min = -max;
@@ -224,14 +224,14 @@ namespace BepuPhysics.Collidables
             var y = QuaternionWide.TransformUnitY(orientations);
             Vector3Wide.Multiply(y, y, out var yy);
             Vector3Wide.Subtract(Vector<float>.One, yy, out var squared);
-            max.X = Vector.Abs(HalfLength * y.X) + Vector.SquareRoot(Vector.Max(Vector<float>.Zero, squared.X)) * Radius;
-            max.Y = Vector.Abs(HalfLength * y.Y) + Vector.SquareRoot(Vector.Max(Vector<float>.Zero, squared.Y)) * Radius;
-            max.Z = Vector.Abs(HalfLength * y.Z) + Vector.SquareRoot(Vector.Max(Vector<float>.Zero, squared.Z)) * Radius;
+            max.X = Vector.Abs(HalfLength * y.X) + Vector.SquareRoot(Vector.MaxNative(Vector<float>.Zero, squared.X)) * Radius;
+            max.Y = Vector.Abs(HalfLength * y.Y) + Vector.SquareRoot(Vector.MaxNative(Vector<float>.Zero, squared.Y)) * Radius;
+            max.Z = Vector.Abs(HalfLength * y.Z) + Vector.SquareRoot(Vector.MaxNative(Vector<float>.Zero, squared.Z)) * Radius;
             //Cylinders are symmetric.
             Vector3Wide.Negate(max, out min);
 
             maximumRadius = Vector.SquareRoot(HalfLength * HalfLength + Radius * Radius);
-            maximumAngularExpansion = maximumRadius - Vector.Min(HalfLength, Radius);
+            maximumAngularExpansion = maximumRadius - Vector.MinNative(HalfLength, Radius);
         }
 
         public static int MinimumWideRayCount
@@ -258,7 +258,7 @@ namespace BepuPhysics.Collidables
 
             //Move the origin up to the earliest possible impact time. This isn't necessary for math reasons, but it does help avoid some numerical problems.
             Vector3Wide.Dot(o, d, out var od);
-            var tOffset = Vector.Max(-od - (HalfLength + Radius), Vector<float>.Zero);
+            var tOffset = Vector.MaxNative(-od - (HalfLength + Radius), Vector<float>.Zero);
             Vector3Wide.Scale(d, tOffset, out var oOffset);
             Vector3Wide.Add(o, oOffset, out o);
             var a = d.X * d.X + d.Z * d.Z;
@@ -273,7 +273,7 @@ namespace BepuPhysics.Collidables
                     Vector.LessThanOrEqual(b, Vector<float>.Zero),
                     Vector.LessThanOrEqual(c, Vector<float>.Zero)),
                 Vector.GreaterThanOrEqual(discriminant, Vector<float>.Zero));
-            var cylinderT = Vector.Max(-tOffset, (-b - Vector.SquareRoot(discriminant)) / a);
+            var cylinderT = Vector.MaxNative(-tOffset, (-b - Vector.SquareRoot(discriminant)) / a);
             Vector3Wide.Scale(d, cylinderT, out oOffset);
             Vector3Wide.Add(o, oOffset, out var cylinderHitLocation);
             var inverseRadius = Vector<float>.One / Radius;

@@ -159,7 +159,7 @@ namespace BepuPhysics.CollisionDetection
             Unsafe.SkipInit(out nextNormal);
             //The search target is the closest point to the origin on the so-far-best bounding plane, also known as the tootbird.
             //(You could use the origin itself once separation is found; it would be similar to regular GJK. This implementation doesn't, but you could.)
-            Vector3Wide.Scale(bestNormal, Vector.Max(Vector<float>.Zero, bestDepth), out var searchTarget);
+            Vector3Wide.Scale(bestNormal, Vector.MaxNative(Vector<float>.Zero, bestDepth), out var searchTarget);
             var terminationEpsilon = Vector.ConditionalSelect(Vector.LessThan(bestDepth, Vector<float>.Zero), convergenceThreshold - bestDepth, convergenceThreshold);
             var terminationEpsilonSquared = terminationEpsilon * terminationEpsilon;
 <# if (debug) {#>
@@ -248,7 +248,7 @@ namespace BepuPhysics.CollisionDetection
             Vector3Wide.LengthSquared(ab, out var abLengthSquared);
             Vector3Wide.LengthSquared(bc, out var bcLengthSquared);
             Vector3Wide.LengthSquared(ca, out var caLengthSquared);
-            var longestEdgeLengthSquared = Vector.Max(Vector.Max(abLengthSquared, bcLengthSquared), caLengthSquared);
+            var longestEdgeLengthSquared = Vector.MaxNative(Vector.MaxNative(abLengthSquared, bcLengthSquared), caLengthSquared);
             var simplexDegenerate = Vector.LessThanOrEqual(triangleNormalLengthSquared, longestEdgeLengthSquared * 1e-10f);
             var degeneracyEpsilon = new Vector<float>(1e-14f);
             var simplexIsAVertex = Vector.LessThan(longestEdgeLengthSquared, degeneracyEpsilon);
@@ -306,9 +306,9 @@ namespace BepuPhysics.CollisionDetection
                 Vector3Wide.Dot(targetToA, ab, out var oaDotAB);
                 Vector3Wide.Dot(targetToB, bc, out var obDotBC);
                 Vector3Wide.Dot(targetToC, ca, out var ocDotCA);
-                var abScaledT = Vector.Max(Vector<float>.Zero, Vector.Min(abLengthSquared, -oaDotAB));
-                var bcScaledT = Vector.Max(Vector<float>.Zero, Vector.Min(bcLengthSquared, -obDotBC));
-                var caScaledT = Vector.Max(Vector<float>.Zero, Vector.Min(caLengthSquared, -ocDotCA));
+                var abScaledT = Vector.MaxNative(Vector<float>.Zero, Vector.MinNative(abLengthSquared, -oaDotAB));
+                var bcScaledT = Vector.MaxNative(Vector<float>.Zero, Vector.MinNative(bcLengthSquared, -obDotBC));
+                var caScaledT = Vector.MaxNative(Vector<float>.Zero, Vector.MinNative(caLengthSquared, -ocDotCA));
                 var abT = abScaledT * inverseABLengthSquared;
                 var bcT = bcScaledT * inverseBCLengthSquared;
                 var caT = caScaledT * inverseCALengthSquared;

@@ -185,10 +185,10 @@ namespace BepuPhysics.CollisionDetection.CollisionTasks
             //If it's inside, then it's -inf to inf. If it's outside, then there is no overlap and we'll use inf to -inf.
             var largeNegative = new Vector<float>(-float.MaxValue);
             var largePositive = new Vector<float>(float.MaxValue);
-            min0 = Vector.ConditionalSelect(dontUseFallback, Vector.Min(t00, t01), Vector.ConditionalSelect(edgeStartIsInside0, largeNegative, largePositive));
-            max0 = Vector.ConditionalSelect(dontUseFallback, Vector.Max(t00, t01), Vector.ConditionalSelect(edgeStartIsInside0, largePositive, largeNegative));
-            min1 = Vector.ConditionalSelect(dontUseFallback, Vector.Min(t10, t11), Vector.ConditionalSelect(edgeStartIsInside1, largeNegative, largePositive));
-            max1 = Vector.ConditionalSelect(dontUseFallback, Vector.Max(t10, t11), Vector.ConditionalSelect(edgeStartIsInside1, largePositive, largeNegative));
+            min0 = Vector.ConditionalSelect(dontUseFallback, Vector.MinNative(t00, t01), Vector.ConditionalSelect(edgeStartIsInside0, largeNegative, largePositive));
+            max0 = Vector.ConditionalSelect(dontUseFallback, Vector.MaxNative(t00, t01), Vector.ConditionalSelect(edgeStartIsInside0, largePositive, largeNegative));
+            min1 = Vector.ConditionalSelect(dontUseFallback, Vector.MinNative(t10, t11), Vector.ConditionalSelect(edgeStartIsInside1, largeNegative, largePositive));
+            max1 = Vector.ConditionalSelect(dontUseFallback, Vector.MaxNative(t10, t11), Vector.ConditionalSelect(edgeStartIsInside1, largePositive, largeNegative));
         }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -212,10 +212,10 @@ namespace BepuPhysics.CollisionDetection.CollisionTasks
             //Such cases correspond to no contacts.
             //(Note that we do clamp the maximum to the halfSpan. If an interval maximum reaches the end of the interval, it is used to create a contact representing the associated B vertex.
             //The minimums are also clamped, because two of the edges flip their intervals during contact generation to ensure winding. The minimum becomes the maximum in that case.)
-            min0 = Vector.Max(negativeHalfSpanB, Vector.Max(minX0, minY0));
-            max0 = Vector.Min(halfSpanB, Vector.Min(maxX0, maxY0));
-            min1 = Vector.Max(negativeHalfSpanB, Vector.Max(minX1, minY1));
-            max1 = Vector.Min(halfSpanB, Vector.Min(maxX1, maxY1));
+            min0 = Vector.MaxNative(negativeHalfSpanB, Vector.MaxNative(minX0, minY0));
+            max0 = Vector.MinNative(halfSpanB, Vector.MinNative(maxX0, maxY0));
+            min1 = Vector.MaxNative(negativeHalfSpanB, Vector.MaxNative(minX1, minY1));
+            max1 = Vector.MinNative(halfSpanB, Vector.MinNative(maxX1, maxY1));
         }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -415,7 +415,7 @@ namespace BepuPhysics.CollisionDetection.CollisionTasks
             var absAXDot = Vector.Abs(axDot);
             var absAYDot = Vector.Abs(ayDot);
             var absAZDot = Vector.Abs(azDot);
-            var maxADot = Vector.Max(absAXDot, Vector.Max(absAYDot, absAZDot));
+            var maxADot = Vector.MaxNative(absAXDot, Vector.MaxNative(absAYDot, absAZDot));
             var useAX = Vector.Equals(maxADot, absAXDot);
             var useAY = Vector.AndNot(Vector.Equals(maxADot, absAYDot), useAX);
             Vector3Wide.ConditionalSelect(useAX, worldRA.X, worldRA.Z, out var normalA);
@@ -442,7 +442,7 @@ namespace BepuPhysics.CollisionDetection.CollisionTasks
             var absBXDot = Vector.Abs(bxDot);
             var absBYDot = Vector.Abs(byDot);
             var absBZDot = Vector.Abs(bzDot);
-            var maxBDot = Vector.Max(absBXDot, Vector.Max(absBYDot, absBZDot));
+            var maxBDot = Vector.MaxNative(absBXDot, Vector.MaxNative(absBYDot, absBZDot));
             var useBX = Vector.Equals(maxBDot, absBXDot);
             var useBY = Vector.AndNot(Vector.Equals(maxBDot, absBYDot), useBX);
             Vector3Wide.ConditionalSelect(useBX, worldRB.X, worldRB.Z, out var normalB);
@@ -490,7 +490,7 @@ namespace BepuPhysics.CollisionDetection.CollisionTasks
             Vector3Wide.Add(faceCenterA, edgeOffsetAX, out var vertexA1);
             Vector3Wide.Add(vertexA1, edgeOffsetAY, out var vertexA11);
 
-            var epsilonScale = Vector.Min(Vector.Max(halfSpanAX, Vector.Max(halfSpanAY, halfSpanAZ)), Vector.Max(halfSpanBX, Vector.Max(halfSpanBY, halfSpanBZ)));
+            var epsilonScale = Vector.MinNative(Vector.MaxNative(halfSpanAX, Vector.MaxNative(halfSpanAY, halfSpanAZ)), Vector.MaxNative(halfSpanBX, Vector.MaxNative(halfSpanBY, halfSpanBZ)));
             var twiceAxisIdBX = axisIdBX * new Vector<int>(2);
             var three = new Vector<int>(3);
             var axisZEdgeIdContribution = axisIdBZ * three;

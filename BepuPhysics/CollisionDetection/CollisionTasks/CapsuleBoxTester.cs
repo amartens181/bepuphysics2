@@ -29,7 +29,7 @@ namespace BepuPhysics.CollisionDetection.CollisionTasks
             //offsetFromBoxToCapsule = localOffsetA - clamp(localOffsetA * capsuleAxis, halfLength) * capsuleAxis
 
             Vector3Wide.Dot(localOffsetA, capsuleAxis, out var dot);
-            var clampedDot = Vector.Min(a.HalfLength, Vector.Max(-a.HalfLength, dot));
+            var clampedDot = Vector.MinNative(a.HalfLength, Vector.MaxNative(-a.HalfLength, dot));
             Vector3Wide.Scale(capsuleAxis, clampedDot, out var offsetToCapsuleFromBox);
             Vector3Wide.Subtract(localOffsetA, offsetToCapsuleFromBox, out offsetToCapsuleFromBox);
             edgeCenters.X = Vector.ConditionalSelect(Vector.LessThan(offsetToCapsuleFromBox.X, Vector<float>.Zero), -b.HalfWidth, b.HalfWidth);
@@ -58,7 +58,7 @@ namespace BepuPhysics.CollisionDetection.CollisionTasks
             var daOffsetB = capsuleAxisX * abX + capsuleAxisY * abY - capsuleAxisZ * offsetAZ;
             //Note potential division by zero. Even though ta is not mathematically relevant when parallel (or even coplanar),
             //the max is a very easy way to stop NaNs from infecting later calculations.
-            ta = (daOffsetB + offsetAZ * capsuleAxisZ) / Vector.Max(new Vector<float>(1e-15f), Vector<float>.One - capsuleAxisZ * capsuleAxisZ);
+            ta = (daOffsetB + offsetAZ * capsuleAxisZ) / Vector.MaxNative(new Vector<float>(1e-15f), Vector<float>.One - capsuleAxisZ * capsuleAxisZ);
             //tb = ta * (da * db) - db * (b - a)
             var tb = ta * capsuleAxisZ + offsetAZ;
 
@@ -68,12 +68,12 @@ namespace BepuPhysics.CollisionDetection.CollisionTasks
             var absdadb = Vector.Abs(capsuleAxisZ);
             var bOntoAOffset = boxHalfLength * absdadb;
             var aOntoBOffset = capsuleHalfLength * absdadb;
-            taMin = Vector.Max(-capsuleHalfLength, Vector.Min(capsuleHalfLength, daOffsetB - bOntoAOffset));
-            taMax = Vector.Min(capsuleHalfLength, Vector.Max(-capsuleHalfLength, daOffsetB + bOntoAOffset));
-            var bMin = Vector.Max(-boxHalfLength, Vector.Min(boxHalfLength, offsetAZ - aOntoBOffset));
-            var bMax = Vector.Min(boxHalfLength, Vector.Max(-boxHalfLength, offsetAZ + aOntoBOffset));
-            ta = Vector.Min(Vector.Max(ta, taMin), taMax);
-            tb = Vector.Min(Vector.Max(tb, bMin), bMax);
+            taMin = Vector.MaxNative(-capsuleHalfLength, Vector.MinNative(capsuleHalfLength, daOffsetB - bOntoAOffset));
+            taMax = Vector.MinNative(capsuleHalfLength, Vector.MaxNative(-capsuleHalfLength, daOffsetB + bOntoAOffset));
+            var bMin = Vector.MaxNative(-boxHalfLength, Vector.MinNative(boxHalfLength, offsetAZ - aOntoBOffset));
+            var bMax = Vector.MinNative(boxHalfLength, Vector.MaxNative(-boxHalfLength, offsetAZ + aOntoBOffset));
+            ta = Vector.MinNative(Vector.MaxNative(ta, taMin), taMax);
+            tb = Vector.MinNative(Vector.MaxNative(tb, bMin), bMax);
 
             //Note that we leave the normal as non-unit length. If this turns out to be zero length, we will have to resort to the interior test for the normal.
             //We can, however, still make use the interval information for position.
@@ -240,7 +240,7 @@ namespace BepuPhysics.CollisionDetection.CollisionTasks
             var xDot = localNormal.X * fxn;
             var yDot = localNormal.Y * fyn;
             var zDot = localNormal.Z * fzn;
-            var useX = Vector.GreaterThan(xDot, Vector.Max(yDot, zDot));
+            var useX = Vector.GreaterThan(xDot, Vector.MaxNative(yDot, zDot));
             var useY = Vector.AndNot(Vector.GreaterThan(yDot, zDot), useX);
             var useZ = Vector.AndNot(Vector.OnesComplement(useX), useY);
 
@@ -248,7 +248,7 @@ namespace BepuPhysics.CollisionDetection.CollisionTasks
             //unprojectedAxis = capsuleAxis - localNormal * dot(capsuleAxis, faceNormal) / dot(localNormal, faceNormal)
             //unprojectedCenter = capsuleCenter - localNormal * dot(capsuleCenter - pointOnFace, faceNormal) / dot(localNormal, faceNormal)
             var faceNormalDotLocalNormal = Vector.ConditionalSelect(useX, xDot, Vector.ConditionalSelect(useY, yDot, zDot));
-            var inverseFaceNormalDotLocalNormal = Vector<float>.One / Vector.Max(new Vector<float>(1e-15f), faceNormalDotLocalNormal);
+            var inverseFaceNormalDotLocalNormal = Vector<float>.One / Vector.MaxNative(new Vector<float>(1e-15f), faceNormalDotLocalNormal);
             var capsuleAxisDotFaceNormal = Vector.ConditionalSelect(useX, capsuleAxis.X * fxn, Vector.ConditionalSelect(useY, capsuleAxis.Y * fyn, capsuleAxis.Z * fzn));
             var capsuleCenterDotFaceNormal = Vector.ConditionalSelect(useX, localOffsetA.X * fxn, Vector.ConditionalSelect(useY, localOffsetA.Y * fyn, localOffsetA.Z * fzn));
             var facePlaneOffset = Vector.ConditionalSelect(useX, b.HalfWidth, Vector.ConditionalSelect(useY, b.HalfHeight, b.HalfLength));
@@ -269,7 +269,7 @@ namespace BepuPhysics.CollisionDetection.CollisionTasks
             tangentSpaceCenter.X = Vector.ConditionalSelect(useX, unprojectedCenter.Y, unprojectedCenter.X);
             tangentSpaceCenter.Y = Vector.ConditionalSelect(useZ, unprojectedCenter.Y, unprojectedCenter.Z);
             //Slightly boost the size of the face to avoid minor numerical issues that could block coplanar contacts.
-            var epsilonScale = Vector.Min(Vector.Max(b.HalfWidth, Vector.Max(b.HalfHeight, b.HalfLength)), Vector.Max(a.HalfLength, a.Radius));
+            var epsilonScale = Vector.MinNative(Vector.MaxNative(b.HalfWidth, Vector.MaxNative(b.HalfHeight, b.HalfLength)), Vector.MaxNative(a.HalfLength, a.Radius));
             var epsilon = epsilonScale * 1e-3f;
             var halfExtentX = epsilon + Vector.ConditionalSelect(useX, b.HalfHeight, b.HalfWidth);
             var halfExtentY = epsilon + Vector.ConditionalSelect(useZ, b.HalfHeight, b.HalfLength);
@@ -284,10 +284,10 @@ namespace BepuPhysics.CollisionDetection.CollisionTasks
             var tX1 = (tangentSpaceCenter.X + halfExtentX) * inverseAxisX;
             var tY0 = (tangentSpaceCenter.Y - halfExtentY) * inverseAxisY;
             var tY1 = (tangentSpaceCenter.Y + halfExtentY) * inverseAxisY;
-            var minX = Vector.Min(tX0, tX1);
-            var maxX = Vector.Max(tX0, tX1);
-            var minY = Vector.Min(tY0, tY1);
-            var maxY = Vector.Max(tY0, tY1);
+            var minX = Vector.MinNative(tX0, tX1);
+            var maxX = Vector.MaxNative(tX0, tX1);
+            var minY = Vector.MinNative(tY0, tY1);
+            var maxY = Vector.MaxNative(tY0, tY1);
             //Protect against division by zero. If the unprojected capsule is within the slab, use an infinite interval. If it's outside and parallel, use an invalid interval.
             var useFallbackX = Vector.LessThan(Vector.Abs(tangentSpaceAxis.X), new Vector<float>(1e-15f));
             var useFallbackY = Vector.LessThan(Vector.Abs(tangentSpaceAxis.Y), new Vector<float>(1e-15f));
@@ -300,14 +300,14 @@ namespace BepuPhysics.CollisionDetection.CollisionTasks
             minY = Vector.ConditionalSelect(useFallbackY, Vector.ConditionalSelect(centerContainedY, largeNegative, largePositive), minY);
             maxY = Vector.ConditionalSelect(useFallbackY, Vector.ConditionalSelect(centerContainedY, largePositive, largeNegative), maxY);
 
-            var faceMin = Vector.Max(minX, minY);
-            var faceMax = Vector.Min(maxX, maxY);
+            var faceMin = Vector.MaxNative(minX, minY);
+            var faceMax = Vector.MinNative(maxX, maxY);
             //Clamp the resulting interval to the capsule axis.
-            var tMin = Vector.Max(Vector.Min(faceMin, a.HalfLength), -a.HalfLength);
-            var tMax = Vector.Max(Vector.Min(faceMax, a.HalfLength), -a.HalfLength);
+            var tMin = Vector.MaxNative(Vector.MinNative(faceMin, a.HalfLength), -a.HalfLength);
+            var tMax = Vector.MaxNative(Vector.MinNative(faceMax, a.HalfLength), -a.HalfLength);
             var faceIntervalExists = Vector.GreaterThanOrEqual(faceMax, faceMin);
-            tMin = Vector.ConditionalSelect(faceIntervalExists, Vector.Min(tMin, ta), ta);
-            tMax = Vector.ConditionalSelect(faceIntervalExists, Vector.Max(tMax, ta), ta);
+            tMin = Vector.ConditionalSelect(faceIntervalExists, Vector.MinNative(tMin, ta), ta);
+            tMax = Vector.ConditionalSelect(faceIntervalExists, Vector.MaxNative(tMax, ta), ta);
 
             //Each contact may have its own depth.
             //Imagine a face collision- if the capsule axis isn't fully parallel with the plane's surface, it would be strange to use the same depth for both contacts.

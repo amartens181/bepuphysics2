@@ -99,7 +99,7 @@ namespace BepuPhysics.CollisionDetection.CollisionTasks
             var cylinderSupportFinder = default(CylinderSupportFinder);
             var inactiveLanes = BundleIndexing.CreateTrailingMaskForCountInBundle(pairCount);
             b.EstimateEpsilonScale(inactiveLanes, out var hullEpsilonScale);
-            var epsilonScale = Vector.Min(Vector.Max(a.HalfLength, a.Radius), hullEpsilonScale);
+            var epsilonScale = Vector.MinNative(Vector.MaxNative(a.HalfLength, a.Radius), hullEpsilonScale);
             var depthThreshold = -speculativeMargin;
             DepthRefiner<ConvexHull, ConvexHullWide, ConvexHullSupportFinder, Cylinder, CylinderWide, CylinderSupportFinder>.FindMinimumDepth(
                 b, a, localOffsetA, hullLocalCylinderOrientation, ref hullSupportFinder, ref cylinderSupportFinder, initialNormal, inactiveLanes, 1e-5f * epsilonScale, depthThreshold,
@@ -206,7 +206,7 @@ namespace BepuPhysics.CollisionDetection.CollisionTasks
                         //If we're generating contacts with the bottom cap, then the visible winding of the hull is flipped and the containment signs will be negated.
                         if (slotInverseLocalNormalDotCapNormal > 0)
                             interiorPointContainmentDots *= -1;
-                        maximumInteriorContainmentDots = Vector4.Max(interiorPointContainmentDots, maximumInteriorContainmentDots);
+                        maximumInteriorContainmentDots = Vector4.MaxNative(interiorPointContainmentDots, maximumInteriorContainmentDots);
 
                         //Test the projected hull edge against the cap.
                         if (IntersectLineCircle(previousVertex, hullEdgeOffset, slotRadius, out var tMin, out var tMax))

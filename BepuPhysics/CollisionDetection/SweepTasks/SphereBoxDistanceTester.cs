@@ -15,9 +15,9 @@ namespace BepuPhysics.CollisionDetection.SweepTasks
             //Those offsets differ only by their sign, so are equivalent due to the symmetry of the box. The negation is left implicit.
             Matrix3x3Wide.TransformByTransposedWithoutOverlap(offsetB, orientationMatrixB, out var localOffsetB);
             Vector3Wide clampedLocalOffsetB;
-            clampedLocalOffsetB.X = Vector.Min(Vector.Max(localOffsetB.X, -b.HalfWidth), b.HalfWidth);
-            clampedLocalOffsetB.Y = Vector.Min(Vector.Max(localOffsetB.Y, -b.HalfHeight), b.HalfHeight);
-            clampedLocalOffsetB.Z = Vector.Min(Vector.Max(localOffsetB.Z, -b.HalfLength), b.HalfLength);
+            clampedLocalOffsetB.X = Vector.MinNative(Vector.MaxNative(localOffsetB.X, -b.HalfWidth), b.HalfWidth);
+            clampedLocalOffsetB.Y = Vector.MinNative(Vector.MaxNative(localOffsetB.Y, -b.HalfHeight), b.HalfHeight);
+            clampedLocalOffsetB.Z = Vector.MinNative(Vector.MaxNative(localOffsetB.Z, -b.HalfLength), b.HalfLength);
             //Implicit negation to make the normal point from B to A, following convention.
             Vector3Wide.Subtract(clampedLocalOffsetB, localOffsetB, out var localNormal);
             Vector3Wide.Length(localNormal, out var innerDistance);

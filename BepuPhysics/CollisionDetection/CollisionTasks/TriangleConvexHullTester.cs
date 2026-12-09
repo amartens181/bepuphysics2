@@ -61,7 +61,7 @@ namespace BepuPhysics.CollisionDetection.CollisionTasks
             var inactiveLanes = BundleIndexing.CreateTrailingMaskForCountInBundle(pairCount);
             TriangleWide.ComputeNondegenerateTriangleMask(triangleAB, triangleCA, triangleNormalLength, out var triangleEpsilonScale, out var nondegenerateMask);
             b.EstimateEpsilonScale(inactiveLanes, out var hullEpsilonScale);
-            var epsilonScale = Vector.Min(triangleEpsilonScale, hullEpsilonScale);
+            var epsilonScale = Vector.MinNative(triangleEpsilonScale, hullEpsilonScale);
             //Note that degenerate triangles will not contribute contacts. They don't have a well defined normal.
             inactiveLanes = Vector.BitwiseOr(inactiveLanes, Vector.OnesComplement(nondegenerateMask));
             inactiveLanes = Vector.BitwiseOr(inactiveLanes, hullInsideAndBelowTriangle);

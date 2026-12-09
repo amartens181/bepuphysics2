@@ -20,7 +20,7 @@ namespace BepuPhysics.Constraints.Contact
             var negatedCSI = accumulatedImpulse * softnessImpulseScale + (csvaLinear - negatedCSVBLinear + csvaAngular + csvbAngular - biasVelocity) * effectiveMass;
 
             var previousAccumulated = accumulatedImpulse;
-            accumulatedImpulse = Vector.Max(Vector<float>.Zero, accumulatedImpulse - negatedCSI);
+            accumulatedImpulse = Vector.MaxNative(Vector<float>.Zero, accumulatedImpulse - negatedCSI);
 
             correctiveCSI = accumulatedImpulse - previousAccumulated;
         }
@@ -122,9 +122,9 @@ namespace BepuPhysics.Constraints.Contact
             var effectiveMass = effectiveMassCFMScale / (linear + angularA0 + angularB0);
 
             //If depth is negative, the bias velocity will permit motion up until the depth hits zero. This works because positionErrorToVelocity * dt will always be <=1.
-            var biasVelocity = Vector.Min(
+            var biasVelocity = Vector.MinNative(
                 depth * inverseDt,
-                Vector.Min(depth * positionErrorToVelocity, maximumRecoveryVelocity));
+                Vector.MinNative(depth * positionErrorToVelocity, maximumRecoveryVelocity));
 
             ComputeCorrectiveImpulse(wsvA, wsvB, normal, angularA, angularB, biasVelocity, softnessImpulseScale, effectiveMass, ref accumulatedImpulse, out var correctiveCSI);
             ApplyImpulse(inertiaA, inertiaB, normal, angularA, angularB, correctiveCSI, ref wsvA, ref wsvB);

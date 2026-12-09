@@ -22,7 +22,7 @@ namespace BepuPhysics.CollisionDetection.CollisionTasks
             Vector3Wide.Dot(shape.A, direction, out var a);
             Vector3Wide.Dot(shape.B, direction, out var b);
             Vector3Wide.Dot(shape.C, direction, out var c);
-            var max = Vector.Max(a, Vector.Max(b, c));
+            var max = Vector.MaxNative(a, Vector.MaxNative(b, c));
             Vector3Wide.ConditionalSelect(Vector.Equals(max, a), shape.A, shape.B, out support);
             Vector3Wide.ConditionalSelect(Vector.Equals(max, c), shape.C, support, out support);
         }
@@ -77,7 +77,7 @@ namespace BepuPhysics.CollisionDetection.CollisionTasks
                 //Near-zero faceNormalADotNormal values only occur during edge or vertex collisions.
                 //During edge collisions, the local normal is perpendicular to the edge.
                 //We can safely push the triangle normal along the local normal to get an 'effective' normal that doesn't cause numerical catastrophe.
-                var pushScale = Vector.Max(Vector<float>.Zero, (absFaceNormalADotNormal - new Vector<float>(faceNormalFallbackThreshold)) / new Vector<float>(-faceNormalFallbackThreshold));
+                var pushScale = Vector.MaxNative(Vector<float>.Zero, (absFaceNormalADotNormal - new Vector<float>(faceNormalFallbackThreshold)) / new Vector<float>(-faceNormalFallbackThreshold));
                 Vector3Wide.Scale(normal, pushScale * new Vector<float>(0.1f), out var effectiveFaceNormalPush);
                 Vector3Wide.Add(triangleNormal, effectiveFaceNormalPush, out effectiveFaceNormal);
                 //Length is guaranteed to be nonzero since this is only used when normal is near perpendicular.
@@ -196,7 +196,7 @@ namespace BepuPhysics.CollisionDetection.CollisionTasks
             var skipDepthRefine = Vector.BitwiseOr(triangleNormalIsMinimal, inactiveLanes);
             Vector3Wide localNormal, closestOnB;
             Vector<float> depth;
-            var epsilonScale = Vector.Max(b.HalfLength, b.Radius);
+            var epsilonScale = Vector.MaxNative(b.HalfLength, b.Radius);
             if (Vector.EqualsAny(skipDepthRefine, Vector<int>.Zero))
             {
                 DepthRefiner.FindMinimumDepth(
@@ -256,12 +256,12 @@ namespace BepuPhysics.CollisionDetection.CollisionTasks
                 BoxCylinderTester.IntersectLineCircle(pB, projectedBC, b.Radius, out var tMinBC, out var tMaxBC, out var intersectedBC);
                 BoxCylinderTester.IntersectLineCircle(pC, projectedCA, b.Radius, out var tMinCA, out var tMaxCA, out var intersectedCA);
 
-                tMinAB = Vector.Min(Vector.Max(tMinAB, Vector<float>.Zero), Vector<float>.One);
-                tMaxAB = Vector.Min(Vector.Max(tMaxAB, Vector<float>.Zero), Vector<float>.One);
-                tMinBC = Vector.Min(Vector.Max(tMinBC, Vector<float>.Zero), Vector<float>.One);
-                tMaxBC = Vector.Min(Vector.Max(tMaxBC, Vector<float>.Zero), Vector<float>.One);
-                tMinCA = Vector.Min(Vector.Max(tMinCA, Vector<float>.Zero), Vector<float>.One);
-                tMaxCA = Vector.Min(Vector.Max(tMaxCA, Vector<float>.Zero), Vector<float>.One);
+                tMinAB = Vector.MinNative(Vector.MaxNative(tMinAB, Vector<float>.Zero), Vector<float>.One);
+                tMaxAB = Vector.MinNative(Vector.MaxNative(tMaxAB, Vector<float>.Zero), Vector<float>.One);
+                tMinBC = Vector.MinNative(Vector.MaxNative(tMinBC, Vector<float>.Zero), Vector<float>.One);
+                tMaxBC = Vector.MinNative(Vector.MaxNative(tMaxBC, Vector<float>.Zero), Vector<float>.One);
+                tMinCA = Vector.MinNative(Vector.MaxNative(tMinCA, Vector<float>.Zero), Vector<float>.One);
+                tMaxCA = Vector.MinNative(Vector.MaxNative(tMaxCA, Vector<float>.Zero), Vector<float>.One);
 
                 //While we projected onto the cylinder cap to do the triangle edge intersections, we use the triangle to create the contact manifold.
                 //There is no guaranteed projection from the cap to the triangle face since the normal can become perpendicular, but we can always measure from triangle to cylinder cap.
@@ -392,7 +392,7 @@ namespace BepuPhysics.CollisionDetection.CollisionTasks
                 Vector3Wide.Dot(edgePlaneBC, localNormal, out var bcEdgeAlignment);
                 Vector3Wide.Dot(edgePlaneCA, localNormal, out var caEdgeAlignment);
 
-                var max = Vector.Max(abEdgeAlignment, Vector.Max(bcEdgeAlignment, caEdgeAlignment));
+                var max = Vector.MaxNative(abEdgeAlignment, Vector.MaxNative(bcEdgeAlignment, caEdgeAlignment));
                 var abIsDominant = Vector.Equals(max, abEdgeAlignment);
                 var bcIsDominant = Vector.Equals(max, bcEdgeAlignment);
 
@@ -416,7 +416,7 @@ namespace BepuPhysics.CollisionDetection.CollisionTasks
                 var interpolationScale = dominantEdgeLengthSquared * horizontalNormalLengthSquared;
                 var interpolationMin = new Vector<float>(lowerSinAngleThreshold * lowerSinAngleThreshold);
                 var inverseInterpolationSpan = new Vector<float>(1f / (upperSinAngleThreshold * upperSinAngleThreshold - lowerSinAngleThreshold * lowerSinAngleThreshold));
-                var restrictWeight = Vector.Max(Vector<float>.Zero, Vector.Min(Vector<float>.One, (dominantEdgeDotHorizontalNormalSquared / interpolationScale - interpolationMin) * inverseInterpolationSpan));
+                var restrictWeight = Vector.MaxNative(Vector<float>.Zero, Vector.MinNative(Vector<float>.One, (dominantEdgeDotHorizontalNormalSquared / interpolationScale - interpolationMin) * inverseInterpolationSpan));
 
                 //Either triangle edge-cylinder side, or triangle face-cylinder side.
                 if (Vector.LessThanAny(useSideEdgeCase, Vector<int>.Zero))
@@ -445,8 +445,8 @@ namespace BepuPhysics.CollisionDetection.CollisionTasks
                     cylinderTMin = regularContribution + unrestrictWeight * cylinderTMin;
                     cylinderTMax = regularContribution + unrestrictWeight * cylinderTMax;
 
-                    cylinderTMin = Vector.Min(Vector.Max(Vector<float>.Zero, cylinderTMin), Vector<float>.One);
-                    cylinderTMax = Vector.Min(Vector.Max(Vector<float>.Zero, cylinderTMax), Vector<float>.One);
+                    cylinderTMin = Vector.MinNative(Vector.MaxNative(Vector<float>.Zero, cylinderTMin), Vector<float>.One);
+                    cylinderTMax = Vector.MinNative(Vector.MaxNative(Vector<float>.Zero, cylinderTMax), Vector<float>.One);
 
                     //Compute depth by projecting back to the cylinder plane. 
                     //Its normal is the horizontal local normal.
@@ -529,8 +529,8 @@ namespace BepuPhysics.CollisionDetection.CollisionTasks
                     exitBC = Vector.ConditionalSelect(bcIsDominant, exitBC * restrictWeight + unrestrictWeight, exitBC);
                     exitCA = Vector.ConditionalSelect(caIsDominant, exitCA * restrictWeight + unrestrictWeight, exitCA);
 
-                    var sideTriangleCylinderTMin = Vector.Max(entryAB, Vector.Max(entryBC, entryCA));
-                    var sideTriangleCylinderTMax = Vector.Min(exitAB, Vector.Min(exitBC, exitCA));
+                    var sideTriangleCylinderTMin = Vector.MaxNative(entryAB, Vector.MaxNative(entryBC, entryCA));
+                    var sideTriangleCylinderTMax = Vector.MinNative(exitAB, Vector.MinNative(exitBC, exitCA));
 
                     //Note that the local normal should have been created such that projecting the cylinder edge down along it *should * result in an intersection with the triangle.
                     //That would mean exitT >= entryT.However, due to numerical error, that is not strictly guaranteed.
@@ -547,8 +547,8 @@ namespace BepuPhysics.CollisionDetection.CollisionTasks
                     Vector3Wide.ConditionalSelect(useB, triangleB, vertexFallback, out vertexFallback);
 
                     //Bound the interval to the cylinder's extent.
-                    cylinderTMin = Vector.ConditionalSelect(useSideTriangleFace, Vector.Max(Vector<float>.Zero, Vector.Min(Vector<float>.One, sideTriangleCylinderTMin)), cylinderTMin);
-                    cylinderTMax = Vector.ConditionalSelect(useSideTriangleFace, Vector.Max(Vector<float>.Zero, Vector.Min(Vector<float>.One, sideTriangleCylinderTMax)), cylinderTMax);
+                    cylinderTMin = Vector.ConditionalSelect(useSideTriangleFace, Vector.MaxNative(Vector<float>.Zero, Vector.MinNative(Vector<float>.One, sideTriangleCylinderTMin)), cylinderTMin);
+                    cylinderTMax = Vector.ConditionalSelect(useSideTriangleFace, Vector.MaxNative(Vector<float>.Zero, Vector.MinNative(Vector<float>.One, sideTriangleCylinderTMax)), cylinderTMax);
                     localOffsetB0.X = Vector.ConditionalSelect(useSideTriangleFace, minOnTriangle.X + minToMax.X * cylinderTMin, localOffsetB0.X);
                     localOffsetB0.Y = Vector.ConditionalSelect(useSideTriangleFace, minOnTriangle.Y + minToMax.Y * cylinderTMin, localOffsetB0.Y);
                     localOffsetB0.Z = Vector.ConditionalSelect(useSideTriangleFace, minOnTriangle.Z + minToMax.Z * cylinderTMin, localOffsetB0.Z);

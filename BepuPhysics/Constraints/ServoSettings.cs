@@ -76,11 +76,11 @@ public struct ServoSettingsWide
         out Vector<float> clampedBiasVelocity, out Vector<float> maximumImpulse)
     {
         //Can't request speed that would cause an overshoot.
-        var baseSpeed = Vector.Min(servoSettings.BaseSpeed, Vector.Abs(error) * new Vector<float>(inverseDt));
+        var baseSpeed = Vector.MinNative(servoSettings.BaseSpeed, Vector.Abs(error) * new Vector<float>(inverseDt));
         var biasVelocity = error * positionErrorToVelocity;
         clampedBiasVelocity = Vector.ConditionalSelect(Vector.LessThan(biasVelocity, Vector<float>.Zero),
-            Vector.Max(-servoSettings.MaximumSpeed, Vector.Min(-baseSpeed, biasVelocity)),
-            Vector.Min(servoSettings.MaximumSpeed, Vector.Max(baseSpeed, biasVelocity)));
+            Vector.MaxNative(-servoSettings.MaximumSpeed, Vector.MinNative(-baseSpeed, biasVelocity)),
+            Vector.MinNative(servoSettings.MaximumSpeed, Vector.MaxNative(baseSpeed, biasVelocity)));
         maximumImpulse = servoSettings.MaximumForce * new Vector<float>(dt);
     }
     
@@ -89,10 +89,10 @@ public struct ServoSettingsWide
         float dt, float inverseDt, out Vector2Wide clampedBiasVelocity, out Vector<float> maximumImpulse)
     {
         //Can't request speed that would cause an overshoot.
-        var baseSpeed = Vector.Min(servoSettings.BaseSpeed, errorLength * new Vector<float>(inverseDt));
+        var baseSpeed = Vector.MinNative(servoSettings.BaseSpeed, errorLength * new Vector<float>(inverseDt));
         var unclampedBiasSpeed = errorLength * positionErrorToBiasVelocity;
-        var targetSpeed = Vector.Max(baseSpeed, unclampedBiasSpeed);
-        var scale = Vector.Min(Vector<float>.One, servoSettings.MaximumSpeed / targetSpeed);
+        var targetSpeed = Vector.MaxNative(baseSpeed, unclampedBiasSpeed);
+        var scale = Vector.MinNative(Vector<float>.One, servoSettings.MaximumSpeed / targetSpeed);
         //Protect against division by zero. The min would handle inf, but if MaximumSpeed is 0, it turns into a NaN.
         var useFallback = Vector.LessThan(targetSpeed, new Vector<float>(1e-10f));
         scale = Vector.ConditionalSelect(useFallback, Vector<float>.One, scale);
@@ -117,10 +117,10 @@ public struct ServoSettingsWide
         float dt, float inverseDt, out Vector3Wide clampedBiasVelocity, out Vector<float> maximumImpulse)
     {
         //Can't request speed that would cause an overshoot.
-        var baseSpeed = Vector.Min(servoSettings.BaseSpeed, errorLength * new Vector<float>(inverseDt));
+        var baseSpeed = Vector.MinNative(servoSettings.BaseSpeed, errorLength * new Vector<float>(inverseDt));
         var unclampedBiasSpeed = errorLength * positionErrorToBiasVelocity;
-        var targetSpeed = Vector.Max(baseSpeed, unclampedBiasSpeed);
-        var scale = Vector.Min(Vector<float>.One, servoSettings.MaximumSpeed / targetSpeed);
+        var targetSpeed = Vector.MaxNative(baseSpeed, unclampedBiasSpeed);
+        var scale = Vector.MinNative(Vector<float>.One, servoSettings.MaximumSpeed / targetSpeed);
         //Protect against division by zero. The min would handle inf, but if MaximumSpeed is 0, it turns into a NaN.
         var useFallback = Vector.LessThan(targetSpeed, new Vector<float>(1e-10f));
         scale = Vector.ConditionalSelect(useFallback, Vector<float>.One, scale);
@@ -145,7 +145,7 @@ public struct ServoSettingsWide
     public static void ClampImpulse(in Vector<float> maximumImpulse, ref Vector<float> accumulatedImpulse, ref Vector<float> csi)
     {
         var previousImpulse = accumulatedImpulse;
-        accumulatedImpulse = Vector.Max(-maximumImpulse, Vector.Min(maximumImpulse, accumulatedImpulse + csi));
+        accumulatedImpulse = Vector.MaxNative(-maximumImpulse, Vector.MinNative(maximumImpulse, accumulatedImpulse + csi));
         csi = accumulatedImpulse - previousImpulse;
     }
 
@@ -158,7 +158,7 @@ public struct ServoSettingsWide
         var impulseScale = Vector.ConditionalSelect(
             Vector.LessThan(Vector.Abs(impulseMagnitude), new Vector<float>(1e-10f)),
             Vector<float>.One,
-            Vector.Min(maximumImpulse / impulseMagnitude, Vector<float>.One));
+            Vector.MinNative(maximumImpulse / impulseMagnitude, Vector<float>.One));
         Vector2Wide.Scale(unclamped, impulseScale, out accumulatedImpulse);
         Vector2Wide.Subtract(accumulatedImpulse, previousImpulse, out csi);
     }
@@ -172,7 +172,7 @@ public struct ServoSettingsWide
         var impulseScale = Vector.ConditionalSelect(
             Vector.LessThan(Vector.Abs(impulseMagnitude), new Vector<float>(1e-10f)), 
             Vector<float>.One, 
-            Vector.Min(maximumImpulse / impulseMagnitude, Vector<float>.One));
+            Vector.MinNative(maximumImpulse / impulseMagnitude, Vector<float>.One));
         Vector3Wide.Scale(accumulatedImpulse, impulseScale, out accumulatedImpulse);
         Vector3Wide.Subtract(accumulatedImpulse, previousAccumulatedImpulse, out csi);
     }

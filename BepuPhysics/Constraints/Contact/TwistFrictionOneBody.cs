@@ -34,7 +34,7 @@ namespace BepuPhysics.Constraints.Contact
 
             var previousAccumulated = accumulatedImpulse;
             //The maximum force of friction depends upon the normal impulse.
-            accumulatedImpulse = Vector.Min(maximumImpulse, Vector.Max(-maximumImpulse, accumulatedImpulse - negativeCSI));
+            accumulatedImpulse = Vector.MinNative(maximumImpulse, Vector.MaxNative(-maximumImpulse, accumulatedImpulse - negativeCSI));
 
             correctiveCSI = accumulatedImpulse - previousAccumulated;
 

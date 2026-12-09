@@ -262,7 +262,7 @@ namespace BepuPhysics.Collidables
 
             //Move the origin up to the earliest possible impact time. This isn't necessary for math reasons, but it does help avoid some numerical problems.
             Vector3Wide.Dot(o, d, out var od);
-            var tOffset = Vector.Max(-od - (HalfLength + Radius), Vector<float>.Zero);
+            var tOffset = Vector.MaxNative(-od - (HalfLength + Radius), Vector<float>.Zero);
             Vector3Wide.Scale(d, tOffset, out var oOffset);
             Vector3Wide.Add(o, oOffset, out o);
             var a = d.X * d.X + d.Z * d.Z;
@@ -277,7 +277,7 @@ namespace BepuPhysics.Collidables
                     Vector.LessThanOrEqual(b, Vector<float>.Zero),
                     Vector.LessThanOrEqual(c, Vector<float>.Zero)),
                 Vector.GreaterThanOrEqual(discriminant, Vector<float>.Zero));
-            var cylinderT = Vector.Max(-tOffset, (-b - Vector.SquareRoot(discriminant)) / a);
+            var cylinderT = Vector.MaxNative(-tOffset, (-b - Vector.SquareRoot(discriminant)) / a);
             Vector3Wide.Scale(d, cylinderT, out oOffset);
             Vector3Wide.Add(o, oOffset, out var cylinderHitLocation);
             var inverseRadius = Vector<float>.One / Radius;
@@ -290,8 +290,8 @@ namespace BepuPhysics.Collidables
             //This is just a simple way to capture the case where the ray starts inside the capsule, but too far to up/down to hit the cap chosen by d.Y.
             var negatedHalfLength = -HalfLength;
             var parallelSphereY = Vector.ConditionalSelect(Vector.LessThan(d.Y, Vector<float>.Zero), 
-                Vector.Max(negatedHalfLength, Vector.Min(o.Y, HalfLength)), 
-                Vector.Min(HalfLength, Vector.Max(o.Y, negatedHalfLength)));
+                Vector.MaxNative(negatedHalfLength, Vector.MinNative(o.Y, HalfLength)), 
+                Vector.MinNative(HalfLength, Vector.MaxNative(o.Y, negatedHalfLength)));
             var nonParallelSphereY = Vector.ConditionalSelect(Vector.GreaterThan(cylinderHitLocation.Y, HalfLength), HalfLength, negatedHalfLength);
             Vector<float> sphereY = Vector.ConditionalSelect(rayIsntParallel, nonParallelSphereY, parallelSphereY);
 
@@ -307,7 +307,7 @@ namespace BepuPhysics.Collidables
                     Vector.LessThanOrEqual(capC, Vector<float>.Zero)),
                 Vector.GreaterThanOrEqual(capDiscriminant, Vector<float>.Zero));
 
-            var capT = Vector.Max(-tOffset, -capB - Vector.SquareRoot(capDiscriminant));
+            var capT = Vector.MaxNative(-tOffset, -capB - Vector.SquareRoot(capDiscriminant));
             Vector3Wide.Scale(d, capT, out oOffset);
             Vector3Wide.Add(o, oOffset, out var capHitLocation);
             Vector3Wide.Scale(capHitLocation, inverseRadius, out var capNormal);

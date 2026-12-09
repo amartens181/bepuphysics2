@@ -257,12 +257,12 @@ namespace BepuPhysics.CollisionDetection.SweepTasks
                 //(Note that you could bound this even more tightly by noting that 2 * radius is only hit when R/||R|| * NOnPlane = 1. Just didn't go that far (yet).)
                 Vector3Wide.Broadcast(AngularVelocityDirectionA, out var directionA);
                 Vector3Wide.Dot(normal, directionA, out var dotA);
-                var scaleA = Vector.SquareRoot(Vector.Max(Vector<float>.Zero, Vector<float>.One - dotA * dotA));
+                var scaleA = Vector.SquareRoot(Vector.MaxNative(Vector<float>.Zero, Vector<float>.One - dotA * dotA));
                 velocityContributionA = new Vector<float>(TangentSpeedA) * scaleA;
                 maximumDisplacementA = new Vector<float>(TwiceRadiusA) * scaleA;
                 Vector3Wide.Broadcast(AngularVelocityDirectionB, out var directionB);
                 Vector3Wide.Dot(normal, directionB, out var dotB);
-                var scaleB = Vector.SquareRoot(Vector.Max(Vector<float>.Zero, Vector<float>.One - dotB * dotB));
+                var scaleB = Vector.SquareRoot(Vector.MaxNative(Vector<float>.Zero, Vector<float>.One - dotB * dotB));
                 velocityContributionB = new Vector<float>(TangentSpeedB) * scaleB;
                 maximumDisplacementB = new Vector<float>(TwiceRadiusB) * scaleB;
             }
@@ -394,27 +394,27 @@ namespace BepuPhysics.CollisionDetection.SweepTasks
                 //timeToNext * linearContribution + timeToNext * (maximumAngularExpansionA + maximumAngularExpansionB) / timeToNext) = distances
                 //timeToNext * linearContribution + (maximumAngularExpansionA + maximumAngularExpansionB)) = distances
                 //timeToNext = (distances - (maximumAngularExpansionA + maximumAngularExpansionB)) / linearContribution                
-                var aWorstCaseDistances = Vector.Max(Vector<float>.Zero, distances - maxAngularExpansionA - nonlinearMaximumDisplacementA);
+                var aWorstCaseDistances = Vector.MaxNative(Vector<float>.Zero, distances - maxAngularExpansionA - nonlinearMaximumDisplacementA);
                 var angularDisplacementB = maxAngularExpansionB + nonlinearMaximumDisplacementB;
-                var bWorstCaseDistances = Vector.Max(Vector<float>.Zero, distances - angularDisplacementB);
-                var bothWorstCaseDistances = Vector.Max(Vector<float>.Zero, aWorstCaseDistances - angularDisplacementB);
+                var bWorstCaseDistances = Vector.MaxNative(Vector<float>.Zero, distances - angularDisplacementB);
+                var bothWorstCaseDistances = Vector.MaxNative(Vector<float>.Zero, aWorstCaseDistances - angularDisplacementB);
                 //Divisions by zero velocity should result in a large (but finite) safe interval.
                 //Negative (separating) velocity can be treated in the same way.
                 var divisionGuard = new Vector<float>(1e-15f);
-                var bothWorstCaseNextTime = bothWorstCaseDistances / Vector.Max(divisionGuard, linearVelocityAlongNormal);
+                var bothWorstCaseNextTime = bothWorstCaseDistances / Vector.MaxNative(divisionGuard, linearVelocityAlongNormal);
                 var angularContributionA = nonlinearVelocityContributionA + tangentSpeedA;
                 var angularContributionB = nonlinearVelocityContributionB + tangentSpeedB;
-                var aWorstCaseNextTime = aWorstCaseDistances / Vector.Max(divisionGuard, (linearVelocityAlongNormal + angularContributionB));
-                var bWorstCaseNextTime = bWorstCaseDistances / Vector.Max(divisionGuard, (linearVelocityAlongNormal + angularContributionA));
-                var bestCaseNextTime = distances / Vector.Max(divisionGuard, linearVelocityAlongNormal + angularContributionA + angularContributionB);
-                var timeToNext = Vector.Max(Vector.Max(bothWorstCaseNextTime, aWorstCaseNextTime), Vector.Max(bWorstCaseNextTime, bestCaseNextTime));
-                var aWorstCasePreviousTime = aWorstCaseDistances / Vector.Max(divisionGuard, angularContributionB - linearVelocityAlongNormal);
-                var bWorstCasePreviousTime = bWorstCaseDistances / Vector.Max(divisionGuard, angularContributionA - linearVelocityAlongNormal);
-                var bestCasePreviousTime = distances / Vector.Max(divisionGuard, angularContributionA + angularContributionB - linearVelocityAlongNormal);
-                var timeToPrevious = Vector.Max(Vector.Max(-bothWorstCaseNextTime, aWorstCasePreviousTime), Vector.Max(bWorstCasePreviousTime, bestCasePreviousTime));
+                var aWorstCaseNextTime = aWorstCaseDistances / Vector.MaxNative(divisionGuard, (linearVelocityAlongNormal + angularContributionB));
+                var bWorstCaseNextTime = bWorstCaseDistances / Vector.MaxNative(divisionGuard, (linearVelocityAlongNormal + angularContributionA));
+                var bestCaseNextTime = distances / Vector.MaxNative(divisionGuard, linearVelocityAlongNormal + angularContributionA + angularContributionB);
+                var timeToNext = Vector.MaxNative(Vector.MaxNative(bothWorstCaseNextTime, aWorstCaseNextTime), Vector.MaxNative(bWorstCaseNextTime, bestCaseNextTime));
+                var aWorstCasePreviousTime = aWorstCaseDistances / Vector.MaxNative(divisionGuard, angularContributionB - linearVelocityAlongNormal);
+                var bWorstCasePreviousTime = bWorstCaseDistances / Vector.MaxNative(divisionGuard, angularContributionA - linearVelocityAlongNormal);
+                var bestCasePreviousTime = distances / Vector.MaxNative(divisionGuard, angularContributionA + angularContributionB - linearVelocityAlongNormal);
+                var timeToPrevious = Vector.MaxNative(Vector.MaxNative(-bothWorstCaseNextTime, aWorstCasePreviousTime), Vector.MaxNative(bWorstCasePreviousTime, bestCasePreviousTime));
                 var safeIntervalStart = samples - timeToPrevious;
                 var safeIntervalEnd = samples + timeToNext;
-                var forcedIntervalEnd = samples + Vector.Max(timeToNext, minimumProgressionWide);
+                var forcedIntervalEnd = samples + Vector.MaxNative(timeToNext, minimumProgressionWide);
                 if (intersections[0] < 0)
                 {
                     //First sample was intersected, can't do anything with the rest of the interval shoving on this iteration.

@@ -26,7 +26,7 @@ namespace BepuPhysics.CollisionDetection.CollisionTasks
             Vector3Wide.Dot(db, offsetB, out var dbOffsetB);
             Vector3Wide.Dot(da, db, out var dadb);
             //Note potential division by zero when the axes are parallel. Arbitrarily clamp; near zero values will instead produce extreme values which get clamped to reasonable results.
-            var ta = (daOffsetB - dbOffsetB * dadb) / Vector.Max(new Vector<float>(1e-15f), Vector<float>.One - dadb * dadb);
+            var ta = (daOffsetB - dbOffsetB * dadb) / Vector.MaxNative(new Vector<float>(1e-15f), Vector<float>.One - dadb * dadb);
             //tb = ta * (da * db) - db * (b - a)
             var tb = ta * dadb - dbOffsetB;
 
@@ -38,12 +38,12 @@ namespace BepuPhysics.CollisionDetection.CollisionTasks
             var absdadb = Vector.Abs(dadb);
             var bOntoAOffset = b.HalfLength * absdadb;
             var aOntoBOffset = a.HalfLength * absdadb;
-            var aMin = Vector.Max(-a.HalfLength, Vector.Min(a.HalfLength, daOffsetB - bOntoAOffset));
-            var aMax = Vector.Min(a.HalfLength, Vector.Max(-a.HalfLength, daOffsetB + bOntoAOffset));
-            var bMin = Vector.Max(-b.HalfLength, Vector.Min(b.HalfLength, -aOntoBOffset - dbOffsetB));
-            var bMax = Vector.Min(b.HalfLength, Vector.Max(-b.HalfLength, aOntoBOffset - dbOffsetB));
-            ta = Vector.Min(Vector.Max(ta, aMin), aMax);
-            tb = Vector.Min(Vector.Max(tb, bMin), bMax);
+            var aMin = Vector.MaxNative(-a.HalfLength, Vector.MinNative(a.HalfLength, daOffsetB - bOntoAOffset));
+            var aMax = Vector.MinNative(a.HalfLength, Vector.MaxNative(-a.HalfLength, daOffsetB + bOntoAOffset));
+            var bMin = Vector.MaxNative(-b.HalfLength, Vector.MinNative(b.HalfLength, -aOntoBOffset - dbOffsetB));
+            var bMax = Vector.MinNative(b.HalfLength, Vector.MaxNative(-b.HalfLength, aOntoBOffset - dbOffsetB));
+            ta = Vector.MinNative(Vector.MaxNative(ta, aMin), aMax);
+            tb = Vector.MinNative(Vector.MaxNative(tb, bMin), bMax);
 
             Vector3Wide.Scale(da, ta, out var closestPointOnA);
             Vector3Wide.Scale(db, tb, out var closestPointOnB);
@@ -76,7 +76,7 @@ namespace BepuPhysics.CollisionDetection.CollisionTasks
             const float upperThresholdAngle = 0.05f;
             const float lowerThreshold = lowerThresholdAngle * lowerThresholdAngle;
             const float upperThreshold = upperThresholdAngle * upperThresholdAngle;
-            var intervalWeight = Vector.Max(Vector<float>.Zero, Vector.Min(Vector<float>.One, (new Vector<float>(upperThreshold) - squaredAngle) * new Vector<float>(1f / (upperThreshold - lowerThreshold))));
+            var intervalWeight = Vector.MaxNative(Vector<float>.Zero, Vector.MinNative(Vector<float>.One, (new Vector<float>(upperThreshold) - squaredAngle) * new Vector<float>(1f / (upperThreshold - lowerThreshold))));
             //If the line segments intersect, even if they're coplanar, we would ideally stick to using a single point. Would be easy enough,
             //but we don't bother because it's such a weird and extremely temporary corner case. Not really worth handling.
             var weightedTa = ta - ta * intervalWeight;
@@ -98,8 +98,8 @@ namespace BepuPhysics.CollisionDetection.CollisionTasks
             Vector3Wide.Subtract(manifold.OffsetA1, offsetB, out var offsetB1);
             //Note potential division by zero. In that case, treat both projected points as the closest point. (Handled by the conditional select that chooses the previously computed distance.)
             var inverseDadb = Vector<float>.One / dadb;
-            var projectedTb0 = Vector.Max(bMin, Vector.Min(bMax, (aMin - daOffsetB) * inverseDadb));
-            var projectedTb1 = Vector.Max(bMin, Vector.Min(bMax, (aMax - daOffsetB) * inverseDadb));
+            var projectedTb0 = Vector.MaxNative(bMin, Vector.MinNative(bMax, (aMin - daOffsetB) * inverseDadb));
+            var projectedTb1 = Vector.MaxNative(bMin, Vector.MinNative(bMax, (aMax - daOffsetB) * inverseDadb));
             Vector3Wide.Dot(offsetB0, manifold.Normal, out var b0Normal);
             Vector3Wide.Dot(offsetB1, manifold.Normal, out var b1Normal);
             var capsulesArePerpendicular = Vector.LessThan(Vector.Abs(dadb), new Vector<float>(1e-7f));

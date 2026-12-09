@@ -238,8 +238,8 @@ namespace BepuPhysics.CollisionDetection
         //        //The result is that such contacts have a tendency to cause ghost collisions. We'd rather not force the use of very small speculative margins,
         //        //so instead we explicitly kill off contacts which are outside the queried bounds.
         //        ref var contactToCheck = ref meshSpaceContacts[j];
-        //        if (Vector3.Min(contactToCheck, queryBounds.Min) != queryBounds.Min ||
-        //            Vector3.Max(contactToCheck, queryBounds.Max) != queryBounds.Max)
+        //        if (Vector3.MinNative(contactToCheck, queryBounds.Min) != queryBounds.Min ||
+        //            Vector3.MaxNative(contactToCheck, queryBounds.Max) != queryBounds.Max)
         //        {
         //            ConvexContactManifold.FastRemoveAt(ref sourceChild.Manifold, j);
         //        }
