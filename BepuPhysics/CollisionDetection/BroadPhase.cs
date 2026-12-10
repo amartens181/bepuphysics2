@@ -96,15 +96,24 @@ namespace BepuPhysics.CollisionDetection
             return RemoveAt(index, ref ActiveTree, ref ActiveLeaves, out movedLeaf);
         }
 
+        /// <summary>
+        /// Static tree leaves added, removed or given new bounds since the broad phase was created. A refinement scheduler
+        /// reads it to tell a changing static tree from a quiet one: the leaf count alone misses a remove and an add in
+        /// the same step.
+        /// </summary>
+        public long StaticTreeChanges { get; private set; }
+
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public int AddStatic(CollidableReference collidable, ref BoundingBox bounds)
         {
+            ++StaticTreeChanges;
             return Add(collidable, ref bounds, ref StaticTree, Pool, ref StaticLeaves);
         }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public bool RemoveStaticAt(int index, out CollidableReference movedLeaf)
         {
+            ++StaticTreeChanges;
             return RemoveAt(index, ref StaticTree, ref StaticLeaves, out movedLeaf);
         }
 
@@ -151,6 +160,7 @@ namespace BepuPhysics.CollisionDetection
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void UpdateStaticBounds(int broadPhaseIndex, Vector3 min, Vector3 max)
         {
+            ++StaticTreeChanges;
             StaticTree.UpdateBounds(broadPhaseIndex, min, max);
         }
 
