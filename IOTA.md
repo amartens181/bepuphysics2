@@ -14,7 +14,7 @@ min/max rename (its row below).
 | Bounding box overlap tests skip the movemask emulation on arm64 | `BoundingBox.IntersectsUnsafe` and `Intersects` read the lane mask with `xtn`, `fmov` and one `tst` where `ExtractMostSignificantBits` became `and`, `ushl`, `addv`, `smov` on every node test of every tree walk | a PR candidate |
 | Vector min/max use the native forms | every `Vector`, `Vector3`, `Vector4` and `Vector128` `Min`/`Max` (about 500 calls, the `.tt` templates included) is `MinNative`/`MaxNative`: since .NET 9 the plain forms follow IEEE NaN and signed-zero rules, a 9-instruction sequence on x64 where `MinNative` is one `vminps`; arm64 compiles both to one `fmin` | a PR candidate once upstream targets .NET 9 or later, where the native forms first exist; its net8.0 package pays the same x64 cost on a .NET 9+ runtime |
 | `Vector3Wide.Distance` takes its vectors by reference | `Distance` and `DistanceSquared` take `in` parameters: the contact solves exhaust the JIT's inline budget, so their twist-friction `Distance` calls stay calls, and x64's calling convention copied both 96-byte vectors through the stack each time (arm64 passes them in registers) | a PR candidate |
-| Our build files | `Bepu.props`: no strong-name key, net11.0, upstream's Release defines in every configuration, upstream's package metadata | ours only |
+| Our build files | `Bepu.props`: no strong-name key, net11.0 and net10.0 (the Android export runs .NET 10), upstream's Release defines in every configuration, upstream's package metadata | ours only |
 | The hot-path marks | the `//HOT n` comments below | ours only |
 
 Upstream's friction fix (`3bd72d22`: a convex manifold no longer applies friction / N) is part of `29ed4668`, so it is
